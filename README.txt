@@ -1,4 +1,4 @@
-THIRTY PLANTS 3.33.0: putting it on your Android phone
+THIRTY PLANTS 3.34.0: putting it on your Android phone
 
 The app has to be opened from a web address (not as a file) for Chrome to install it.
 Free route with GitHub Pages:
@@ -73,4 +73,11 @@ Trends (the plant pill still opens it), with your weight, sleep and check-in cha
 morning check-in opens from a card at the top of Today (Progress has a Check in button as well). Today puts the meals
 first, then how the day's going, the day's training and a switch for tonight; Log in its header logs food. Each section has
 its own colour; Today keeps your own accent. Set up a week (the old wand) is the Set up week button on Week.
+
+Sat fat in two levels (3.34.0): the everyday limit is 10% of your calorie target (22g at 2,000 kcal), and up to 10g a
+day from milk, yoghurt and kefir isn't counted against it (cheese, butter and cream still are). The Sat fat setting,
+20g, is now the stricter mark: everything counted. Under the limit is well done; under 20g all in as well is the best
+result, shown with a star on the day's aims and called out in the weekly review, the monthly wrap-up and Trends. Every
+day already in the app is worked out this way, including the latte; foods logged from codes count as dairy when the
+code marks them or when they're plainly milk, yoghurt or kefir by name.
 

@@ -2292,7 +2292,7 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 <div id="fx" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.TP_VERSION = '3.33.0';</script>
+<script>window.TP_VERSION = '3.34.0';</script>
 <script>
 /* Thirty Plants: ingredient, plant and recipe data.
    Nutrition is per 100g (dry weight for pasta, rice and grains; drained weight for tinned pulses).
@@ -4105,10 +4105,28 @@ const RED = new Set(['beefmince', 'steak', 'porkmince', 'sb_chbacon']); // 3.30.
 const ANIMAL = new Set(['chicken', 'thigh', 'turkeymince', 'beefmince', 'steak', 'porkmince', 'salmon', 'mackerel', 'smokedmack', 'sardines', 'trout', 'bream', 'cod', 'prawns', 'tuna', 'pret_chavo', 'pret_avobowl', 'pret_satay', 'pret_shawarma', 'pret_chipotle', 'sb_hpchick', 'sb_chswc', 'sb_tunaswc', 'sb_chbacon', 'sb_salmoncc', 'sb_misosalmon', 'ms_chavo', 'ms_chsalad', 'ms_pestopasta', 'ms_sriracha', 'ms_romesco', 'ms_hssalmon', 'wt_chsalad', 'wt_chavo', 'wt_salmoncc', 'nero_protroll', 'nero_tuna', 'nero_pesto', 'nero_tunamelt']);
 const R = {}, RL = [];
 function isFerm(r, m) { return r.items.some(it => { const g = ING[it.i]; return g.fe && it.g * m >= g.fe * 0.9; }); }
+const SF_DAIRY_CAP = 10;
+const sfL = s => Math.max(+s.sfMax || 20, Math.round((+s.target || 2000) / 90));
+const sfCnt = (all, dy) => Math.max(0, all - Math.min(dy, SF_DAIRY_CAP));
+const SF_DAIRY_ING = new Set(['milk', 'fage0', 'kefir', 'skyr', 'liveyog', 'quark', 'biokefir', 'fagepot', 'arlapro']);
+const SF_DAIRY_RE = /\b(milk|semi[- ]skimmed|skimmed|yogh?urt|kefir|skyr|quark|fage|latte|flat white|cappuccino|cortado)\b/i;
+const SF_NOT_RE = /\b(cheese|cheddar|parmesan|mozzarella|halloumi|feta|butter|lurpak|cream|cr[eè]me|ice|chocolate|choc|milkshake|coconut|oat|almond|soya?|rice milk|custard|fudge|toffee|croissant|pastry|cake|biscuit)\b/i;
+// a logged food's sat fat from milk, yoghurt or kefir: marked in the code, or plainly one of them by name with nothing
+// else in it (so "Fage with oats" without its items isn't counted as all yoghurt)
+const sfDairyName = n => SF_DAIRY_RE.test(n || '') && !SF_NOT_RE.test(n || '');
+function sfDairyOf(e) {
+  if (!e) return 0;
+  if (Array.isArray(e.its) && e.its.length > 1) return e.its.reduce((a, o) => a + ((o.dy || (o.dy === undefined && sfDairyName(o.n) && !(o.pl || []).length)) ? +o.sf || 0 : 0), 0);
+  if (e.dy !== undefined) return e.dy ? +e.sf || 0 : 0;
+  return sfDairyName(e.n) && !(e.pl || []).length ? +e.sf || 0 : 0;
+}
+// a recipe's dairy sat fat: worked out when it's built; older stored recipes from their items
+const rSFd = r => (r.sfd !== undefined ? r.sfd : (r.items || []).reduce((a, it) => a + (SF_DAIRY_ING.has(it.i) && ING[it.i] ? ING[it.i].sf * it.g / 100 : 0), 0));
+const sfGold = (all, set) => Math.round(all) <= (+set.sfMax || 20);
 function finish(r, I = ING) {
-  let k = 0, p = 0, f = 0, na = 0, fs = 0, sf = 0; const pl = new Set(), items = r.items;
-  items.forEach(it => { const g = I[it.i]; k += g.k * it.g / 100; p += g.p * it.g / 100; f += g.f * it.g / 100; na += g.sa * it.g / 250; fs += g.fs * it.g / 100; sf += g.sf * it.g / 100; g.pl.forEach(x => pl.add(x)); });
-  Object.assign(r, { k, p, f, na, fs, sf, plants: [...pl] });
+  let k = 0, p = 0, f = 0, na = 0, fs = 0, sf = 0, sfd = 0; const pl = new Set(), items = r.items;
+  items.forEach(it => { const g = I[it.i]; k += g.k * it.g / 100; p += g.p * it.g / 100; f += g.f * it.g / 100; na += g.sa * it.g / 250; fs += g.fs * it.g / 100; sf += g.sf * it.g / 100; if (SF_DAIRY_ING.has(it.i)) sfd += g.sf * it.g / 100; g.pl.forEach(x => pl.add(x)); });
+  Object.assign(r, { k, p, f, na, fs, sf, sfd, plants: [...pl] });
   r.oily = items.some(it => OILY.has(it.i));
   r.red = items.some(it => RED.has(it.i));
   r.veg = !items.some(it => ANIMAL.has(it.i) || it.i === 'chickenmince');
@@ -4398,10 +4416,15 @@ const OLD_BUD = { b: 175, l: 525, s: 125, d: 625, p: 200 };
 const DATED = ['target', 'latteOn', 'latteK', 'latteP', 'latteMl', 'bud', 'loSalt', 'protGoal', 'fibreGoal', 'fsMax', 'naMax', 'sfMax', 'plantGoal', 'colourGoal', 'oilyGoal', 'redMax', 'sleepGoal', 'drinkMode'];
 const PORTION_KEYS = ['target', 'latteOn', 'latteK', 'bud'];
 let SETC = {};
+/* 3.34: sat fat in two levels. The everyday limit is 10% of the day's calorie target (22g at 2,000), and milk,
+   yoghurt and kefir don't count against it, up to 10g a day: they carry sat fat but, as whole foods, aren't linked to
+   heart disease the way butter, cream, pastry and fatty meat are. The setting (20g) is the stricter mark: everything
+   counted, dairy included. Under the limit is well done; under the stricter mark too is the best result */
 function setAt(k) {
   const p = S.setPast && S.setPast.length ? S.setPast.find(x => x.until > k) : null;
-  if (!p) return S.set;
-  return SETC[p.until] || (SETC[p.until] = Object.assign({}, S.set, p.v, { bud: Object.assign({}, S.set.bud, p.v.bud || {}) }));
+  const s = !p ? S.set : SETC[p.until] || (SETC[p.until] = Object.assign({}, S.set, p.v, { bud: Object.assign({}, S.set.bud, p.v.bud || {}) }));
+  s.sfLim = sfL(s);
+  return s;
 }
 const datedOf = st => DATED.reduce((o, f) => { o[f] = f === 'bud' ? Object.assign({}, st.bud) : st[f]; return o; }, {});
 const sameVal = (a, b, f) => (f === 'bud' ? SLOTS.every(s => a.bud[s] === b.bud[s]) : a[f] === b[f]);
@@ -4468,6 +4491,7 @@ function itsItem(o) {
   if (o.g !== undefined && Number.isFinite(+o.g) && +o.g >= 0 && +o.g < 10000) x.g = Math.round(+o.g * 10) / 10;
   if (Array.isArray(o.pl) && o.pl.length) x.pl = o.pl.filter(q => PLANTS[q]);
   ['fe', 'rm', 'oi'].forEach(f => { if (o[f]) x[f] = true; });
+  if (o.dy !== undefined) x.dy = !!o.dy;
   if (isObj(o.w) && +o.w.g > 0) { const w = { g: +o.w.g }; ITS_NUM.forEach(([f]) => { if (Number.isFinite(+o.w[f]) && o.w[f] !== undefined && o.w[f] !== null) w[f] = +o.w[f]; }); x.w = w; }
   return x;
 }
@@ -4982,7 +5006,7 @@ function dayCalcCore(k, carry, fc) {
     if (v && v !== '@skip' && gone(s)) o.gone = true;
     if (!v) o.kind = 'empty';
     else if (v === '@skip') { o.kind = 'skip'; o.k = 0; o.p = 0; }
-    else if (v === '@c') { const c = d.cu[s] || { n: 'Something else', k: 0, p: 0 }; o.kind = 'custom'; o.c = c; o.k = +c.k || 0; o.p = +c.p || 0; o.f = +c.f || 0; o.na = +c.na || 0; o.fs = +c.fs || 0; o.sf = +c.sf || 0; if (!o.gone) fixed += o.k; }
+    else if (v === '@c') { const c = d.cu[s] || { n: 'Something else', k: 0, p: 0 }; o.kind = 'custom'; o.c = c; o.k = +c.k || 0; o.p = +c.p || 0; o.f = +c.f || 0; o.na = +c.na || 0; o.fs = +c.fs || 0; o.sf = +c.sf || 0; o.sfd = sfDairyOf(c); if (!o.gone) fixed += o.k; }
     else if (R[v]) {
       // eaten meals and packed boxes keep the recipe (swaps included) and portion they had at the time
       const dn = d.done[s], pk = d.pk && d.pk[s] && d.pk[s].r === v ? d.pk[s] : null, fz = !pk && d.fz && d.fz[s] && d.fz[s].r === v ? d.fz[s] : null;
@@ -5025,12 +5049,13 @@ function dayCalcCore(k, carry, fc) {
   const latteNa = latteOn ? st.latteMl * ING.milk.sa / 250 : 0, latteSF = latteOn ? st.latteMl * ING.milk.sf / 100 : 0, hasMeals = SLOTS.some(s => out[s].kind === 'recipe');
   const loNa = hasMeals ? (+st.loSalt || 0) * TSP_SALT * LOSALT_NA / 100 : 0;
   let planNa = (latteGone ? 0 : latteNa) + loNa, eatNa = (d.done.latte ? latteNa : 0), planFS = 0, eatFS = 0, planSF = latteGone ? 0 : latteSF, eatSF = d.done.latte ? latteSF : 0;
+  let planSFd = planSF, eatSFd = eatSF; // the latte is all milk
   const plants = new Set(), plantsEaten = new Set(), colours = new Set(), fermSrc = [], own = { red: [], oily: [] }; let loG = 0;
   for (const s of SLOTS) {
     const o = out[s];
-    if (o.kind === 'recipe') { if (!o.gone) o.r.items.forEach(it => { if (it.i === 'losalt') loG += it.g * o.m; }); o.k = o.r.k * o.m; o.p = o.r.p * o.m; o.f = o.r.f * o.m; o.na = o.r.na * o.m; o.fs = o.r.fs * o.m; o.sf = o.r.sf * o.m; o.ferm = isFerm(o.r, o.m); }
+    if (o.kind === 'recipe') { if (!o.gone) o.r.items.forEach(it => { if (it.i === 'losalt') loG += it.g * o.m; }); o.k = o.r.k * o.m; o.p = o.r.p * o.m; o.f = o.r.f * o.m; o.na = o.r.na * o.m; o.fs = o.r.fs * o.m; o.sf = o.r.sf * o.m; o.sfd = rSFd(o.r) * o.m; o.ferm = isFerm(o.r, o.m); }
     if (o.gone) continue;
-    if (o.kind === 'recipe' || o.kind === 'custom') { planF += o.f; planNa += o.na; planFS += o.fs; planSF += o.sf; if (o.done) { eatF += o.f; eatNa += o.na; eatFS += o.fs; eatSF += o.sf; } }
+    if (o.kind === 'recipe' || o.kind === 'custom') { planF += o.f; planNa += o.na; planFS += o.fs; planSF += o.sf; planSFd += o.sfd || 0; if (o.done) { eatF += o.f; eatNa += o.na; eatFS += o.fs; eatSF += o.sf; eatSFd += o.sfd || 0; } }
     if (o.kind === 'recipe' || o.kind === 'custom') { planK += o.k; planP += o.p; if (o.done) { eatK += o.k; eatP += o.p; } }
     if (o.kind === 'recipe') {
       if (o.ferm) { fermPlan = true; fermSrc.push(o.r.n); if (o.done) fermEat = true; }
@@ -5045,12 +5070,12 @@ function dayCalcCore(k, carry, fc) {
   d.x.forEach((x, xi) => {
     planK += +x.k || 0; planP += +x.p || 0; eatK += +x.k || 0; eatP += +x.p || 0;
     const xf = +x.f || 0, xna = +x.na || 0, xfs = +x.fs || 0, xsf = +x.sf || 0;
-    planF += xf; eatF += xf; planNa += xna; eatNa += xna; planFS += xfs; eatFS += xfs; planSF += xsf; eatSF += xsf;
+    planF += xf; eatF += xf; planNa += xna; eatNa += xna; planFS += xfs; eatFS += xfs; planSF += xsf; eatSF += xsf; const xd = Math.min(xsf, sfDairyOf(x)); planSFd += xd; eatSFd += xd;
     if (x.fe) { fermPlan = true; fermEat = true; fermSrc.push(x.n); }
     if (x.rm) own.red.push({ n: x.n, i: xi, done: true }); if (x.oi) own.oily.push({ n: x.n, i: xi, done: true });
     (x.pl || []).forEach(p => { if (!PLANTS[p]) return; plants.add(p); plantsEaten.add(p); if (PLANTS[p][2]) colours.add(CG(PLANTS[p][2])); });
   });
-  return { loG, k, T, B, share, carry: carry || 0, carryFrom: fc && fc.src[k] ? fc.src[k] : [], carryOut: fc && fc.out[k] ? fc.out[k] : null, night, dK, custom: !!d.t, latte, latteP, latteGone, slots: out, planK, planP, eatK, eatP, planF, eatF, planNa, eatNa, loNa, latteNa, planFS, eatFS, planSF, eatSF, fermPlan, fermEat, fermSrc, own, plants, plantsEaten, colours, hasPlan: SLOTS.some(s => out[s].kind !== 'empty') };
+  return { loG, k, T, B, share, carry: carry || 0, carryFrom: fc && fc.src[k] ? fc.src[k] : [], carryOut: fc && fc.out[k] ? fc.out[k] : null, night, dK, custom: !!d.t, latte, latteP, latteGone, slots: out, planK, planP, eatK, eatP, planF, eatF, planNa, eatNa, loNa, latteNa, planFS, eatFS, planSF: sfCnt(planSF, planSFd), eatSF: sfCnt(eatSF, eatSFd), planSFall: planSF, eatSFall: eatSF, planSFd, eatSFd, fermPlan, fermEat, fermSrc, own, plants, plantsEaten, colours, hasPlan: SLOTS.some(s => out[s].kind !== 'empty') };
 }
 // the recipe a box is sized on: an amount changed on Prep with "keep the calories" off ('@k:<ingredient>') adds its
 // calories rather than shrinking the portion, so sizing leaves that change out
@@ -5071,7 +5096,7 @@ function weekCalc(st) {
     if (c.fermPlan) fermDays++;
     if (c.fermEat) fermEatDays++;
     c.colours.forEach(x => cols.add(x));
-    if (c.hasPlan) { k += c.planK; p += c.planP; fb += c.planF; na += c.planNa; fs += c.planFS; sf += c.planSF; n++; const ss = setAt(c.k); if (c.planNa > ss.naMax + 0.05) naOver++; if (c.planFS > ss.fsMax + 0.5) fsOver++; if (c.planSF > ss.sfMax + 0.5) sfOver++; }
+    if (c.hasPlan) { k += c.planK; p += c.planP; fb += c.planF; na += c.planNa; fs += c.planFS; sf += c.planSF; n++; const ss = setAt(c.k); if (c.planNa > ss.naMax + 0.05) naOver++; if (c.planFS > ss.fsMax + 0.5) fsOver++; if (c.planSF > ss.sfLim + 0.5) sfOver++; }
   });
   const drinks = dc.reduce((a, c) => a + c.dK, 0), nights = dc.filter(c => c.night).length;
   return { days, dc, plan, eat, ptsPlan: ptsOf(plan), ptsEat: ptsOf(eat), oilyP, oilyE, redP, redE, fermDays, fermEatDays, cols, avgK: n ? k / n : 0, avgP: n ? p / n : 0, avgF: n ? fb / n : 0, avgNa: n ? na / n : 0, avgFS: n ? fs / n : 0, avgSF: n ? sf / n : 0, naOver, fsOver, sfOver, planned: n, drinks, nights };
@@ -5730,7 +5755,7 @@ function vToday() {
       <div class="row"><span>Protein</span><span>${fmtN(c.eatP)}g eaten · ${fmtN(c.planP)}g planned · goal ${pg}g</span></div>
       <div class="row"><span>Fibre</span><span>${fmtN(c.eatF)}g eaten · ${fmtN(c.planF)}g planned · goal ${set.fibreGoal}g</span></div>
       <div class="row"><span>Added sugar</span><span>${fmtFS(c.eatFS)} eaten · ${fmtFS(c.planFS)} planned · limit ${set.fsMax}g</span></div>
-      <div class="row"><span>Saturated fat</span><span>${fmtN(c.eatSF)}g eaten · ${fmtN(c.planSF)}g planned · limit ${set.sfMax}g</span></div>
+      <div class="row"><span>Saturated fat</span><span>${fmtN(c.eatSF)}g eaten · ${fmtN(c.planSF)}g planned · limit ${sfL(set)}g${c.planSFd > 0.05 ? ` (${fmtN(Math.min(c.planSFd, SF_DAIRY_CAP))}g from milk, yoghurt and kefir not counted)` : ''} · ${fmtN(c.planSFall)}g all in, ${sfGold(c.planSFall, set) ? `under the ${set.sfMax}g best` : `the best is under ${set.sfMax}g`}</span></div>
       <div class="row"><span>Sodium</span><span>${fmtNa(c.eatNa)} eaten · ${fmtNa(c.planNa)} planned · limit ${set.naMax}g. Planned is ${(c.planNa * 2.5).toFixed(1)}g as salt${c.loG + (c.loNa ? set.loSalt * TSP_SALT : 0) > 0.1 ? `, including about ${fmtLo((c.loG + (c.loNa ? set.loSalt * TSP_SALT : 0)) / TSP_SALT)} of LoSalt${c.loNa ? ' (some at the table)' : ' in the recipes'}` : ''}.</span></div>
       <div class="row"><span>Fermented</span><span>${c.fermSrc.length ? esc(c.fermSrc.join(', ')) : 'None planned'}</span></div>
       <div class="row"><span>Colour groups</span><span>${c.colours.size ? GROUPS.filter(x => c.colours.has(x)).map(x => GROUPNAME[x]).join(', ') : 'None yet'} · ${wc.cols.size} of ${set.colourGoal} this week</span></div>
@@ -5991,7 +6016,7 @@ function lastMonths(n) { const d = parse(todayKey()); return Array.from({ length
 
 /* food values for one day: the plan if there is one, otherwise the old tracker */
 const FOOD = {
-  protein: c => c.planP, fibre: c => c.planF, sodium: c => c.planNa, sugar: c => c.planFS, satfat: c => c.planSF,
+  protein: c => c.planP, fibre: c => c.planF, sodium: c => c.planNa, sugar: c => c.planFS, satfat: c => c.planSF, satfatAll: c => c.planSFall,
   ferm: c => (c.fermPlan ? 1 : 0),
   fish: c => SLOTS.filter(s => c.slots[s].kind === 'recipe' && !c.slots[s].gone && c.slots[s].r.oily).length + c.own.oily.length,
   red: c => SLOTS.filter(s => c.slots[s].kind === 'recipe' && !c.slots[s].gone && c.slots[s].r.red).length + c.own.red.length
@@ -6026,7 +6051,7 @@ const LEDGER_TIP = { fibre: 'an apple or a handful of nuts adds about 4g', prote
 const ledgerFmt = id => v => (id === 'sodium' ? `${(Math.round(v * 10) / 10).toFixed(1)}g` : `${Math.round(v)}g`);
 function weekLedger(id, st) {
   const tk = todayKey(), cur = st || startOf(tk), set = setAt(tk), lo = id !== 'protein' && id !== 'fibre';
-  const goal = { protein: set.protGoal, fibre: set.fibreGoal, sodium: set.naMax, sugar: set.fsMax, satfat: set.sfMax }[id];
+  const goal = { protein: set.protGoal, fibre: set.fibreGoal, sodium: set.naMax, sugar: set.fsMax, satfat: set.sfLim }[id];
   const past = [], rest = [];
   weekDays(cur).forEach(k => { const c = dcc(k); if (!c || !c.hasPlan) return; (k < tk ? past : rest).push(FOOD[id](c)); });
   const n = past.length + rest.length; if (!n) return null;
@@ -6036,7 +6061,7 @@ function weekLedger(id, st) {
 }
 // today's figures for the daily food goals: from the second day of the week, what each of the days left needs to
 // average for the week to land on the goal: protein and fibre up when the days so far ran short, limits down when over
-const NEED_IDS = { protein: 'protGoal', fibre: 'fibreGoal', sugar: 'fsMax', sodium: 'naMax', satfat: 'sfMax' };
+const NEED_IDS = { protein: 'protGoal', fibre: 'fibreGoal', sugar: 'fsMax', sodium: 'naMax', satfat: 'sfLim' };
 const adjTag = x => (x.adj ? `<small class="adjt"> · usual ${x.u}g</small>` : '');
 // 3.27.1 sugar, sodium and sat fat: eaten so far as the bar, the day's plan as the faint part behind it, the limit as
 // the full width. Orange once the plan goes over the limit
@@ -6129,7 +6154,7 @@ function metrics() {
     light() { const v = weekColours(cur); if (v === null) return { st: 'none', txt: 'Nothing planned this week' }; return { st: v >= set.colourGoal ? 'ok' : v >= set.colourGoal - 1 ? 'mid' : 'off', txt: `${v} of ${set.colourGoal} in this week's plan` }; } });
   L.push(food('sodium', 'Sodium', 'avg', v => `${v.toFixed(1)}g`, `under ${set.naMax}g a day`, missLight('sodium'), { unit: 'a day', goal: set.naMax, lo: true }));
   L.push(food('sugar', 'Added sugar', 'avg', v => fmtFS(v), `under ${set.fsMax}g a day`, missLight('sugar'), { unit: 'a day', goal: set.fsMax, lo: true }));
-  L.push(food('satfat', 'Saturated fat', 'avg', v => `${fmtN(v)}g`, `under ${set.sfMax}g a day`, missLight('satfat'), { unit: 'a day', goal: set.sfMax, lo: true }));
+  L.push(food('satfat', 'Saturated fat', 'avg', v => `${fmtN(v)}g`, `under ${set.sfLim}g a day, milk, yoghurt and kefir aside (under ${set.sfMax}g all in is the best result)`, missLight('satfat'), { unit: 'a day', goal: set.sfLim, lo: true }));
   L.push({ id: 'alcohol', n: 'Alcohol', grp: 'Drink', kind: 'day', agg: 'rate', end: 'yday', val: k => (k in S.alc ? +S.alc[k] : null), first: () => minKey(S.alc), fmt: v => fmtU(v), unit: 'units a week', goal: ALC.week, lo: true, goalTxt: `under ${ALC.week} units a week, one binge a month, no more than three 32+ weeks a year`, goalShort: `under ${ALC.week}`,
     light() { return alcLight(); } });
   L.push({ id: 'run', n: 'Cardio and running', grp: 'Activity', kind: 'day', agg: 'rate', end: 'yday', val: k => (k in S.run ? S.run[k] : null), first: () => minKey(S.run), fmt: v => oneDp(v), unit: 'a week', goal: 2, goalTxt: '2 a week',
@@ -8761,7 +8786,8 @@ function shSettings() {
   <button class="btn setrow" data-a="recipes">${ic('book')}<span>Browse recipes<small>All ${RL.length}, with search and filters</small></span>${ic('chev')}</button>
   <section><h4>Daily targets</h4><div class="fieldrow three">${num('s-target', 'Calories (kcal)', st.target)}${num('s-prot', 'Protein (g)', st.protGoal)}${num('s-fib', 'Fibre (g)', st.fibreGoal)}</div></section>
   <details class="more"><summary>Sugar, salt and fat limits${ic('chev')}</summary>
-    <div class="fieldrow three">${num('s-fs', 'Added sugar (g)', st.fsMax)}<div class="field"><label for="s-na">Sodium (g)</label><input id="s-na" type="number" inputmode="decimal" step="0.1" value="${st.naMax}"></div>${num('s-sf', 'Sat fat (g)', st.sfMax)}</div>
+    <div class="fieldrow three">${num('s-fs', 'Added sugar (g)', st.fsMax)}<div class="field"><label for="s-na">Sodium (g)</label><input id="s-na" type="number" inputmode="decimal" step="0.1" value="${st.naMax}"></div>${num('s-sf', 'Sat fat, all in (g)', st.sfMax)}</div>
+    <p class="small muted" style="margin:6px 0 0">Sat fat's everyday limit is 10% of your calories (${sfL(st)}g at ${fmtN(st.target)} kcal), with up to ${SF_DAIRY_CAP}g a day from milk, yoghurt and kefir not counted. The figure above is the stricter mark: under it with everything counted is the best result.</p>
     <div class="fieldrow"><div class="field"><label for="s-lo">Extra LoSalt at the table, a day</label><select id="s-lo">${[0, 0.25, 0.5, 0.75, 1].map(v => `<option value="${v}" ${st.loSalt === v ? 'selected' : ''}>${v ? fmtLo(v) : 'None'}</option>`).join('')}</select></div>
       <div class="field"><label for="s-stock">Stock you buy</label><select id="s-stock">${Object.entries(STOCKS).map(([v, o]) => `<option value="${v}" ${st.stock === v ? 'selected' : ''}>${o[2]}</option>`).join('')}</select></div></div>
     <p class="small muted">NHS limits for adults are 30g of added sugar and 6g of salt, which is 2.4g of sodium. The NHS limit for saturated fat is 30g a day for men; 20g is tighter. Sugar in fruit, milk and plain yoghurt doesn't count, and nor does erythritol. LoSalt has about a third of the sodium of ordinary salt, so ¼ tsp adds about 0.2g. Stock is the biggest source of sodium in these recipes.</p></details>
@@ -11148,7 +11174,7 @@ function wkScore(st) {
   });
   [['sodium', 'Sodium', 'naMax', 'na', v => `${v.toFixed(1)}g`, 'Stock cubes, soy sauce and shop-bought sauces carry most salt; LoSalt at the table instead of salt helps.'],
     ['sugar', 'Added sugar', 'fsMax', 'fs', fmtFS, 'Check the extras and drinks you log; the planned meals keep added sugar low.'],
-    ['satfat', 'Saturated fat', 'sfMax', 'sf', v => `${fmtN(v)}g`, 'Cheese, butter, cream and processed meat are the usual sources; go lighter on them on the heavier days.']].forEach(([id, n, gk, f, fm, tip]) => {
+    ['satfat', 'Saturated fat', 'sfLim', 'sf', v => `${fmtN(v)}g`, 'Cheese, butter, cream and processed meat are the usual sources; go lighter on them on the heavier days.']].forEach(([id, n, gk, f, fm, tip]) => {
     const vs = fv(id); if (!vs.length) return;
     const avg = sum(vs) / vs.length, a = ledgerR(id, avg), over = vs.filter(x => ledgerR(id, x.v) > setAt(x.k)[gk]), g = wkGoal(vs, gk, id), s = ledgerSt({ id, goal: g, lo: true, so: null, wk: avg });
     const worst = over.slice().sort((x, y) => y.v - x.v)[0], src = s !== 'ok' ? topSource(st, f) : null;
@@ -11158,6 +11184,7 @@ function wkScore(st) {
         : `${fm(avg)} a day on average, ${s === 'mid' ? 'a little' : 'well'} over ${g}g.${hi ? `${hi}.` : ''}`,
       detail: src ? `Biggest source: ${src.n}, ${fm(src.v)} over the week` : '',
       short: `${fm(a - g)} a day over`, tip: `${src ? `${tip} The biggest source was ${src.n} (${fm(src.v)} over the week).` : tip}${id === 'sugar' && s !== 'ok' && whyTip('food') ? ` ${whyTip('food')}` : ''}`, gap: Math.max(0, (a - g) / g) });
+    if (id === 'satfat') { const o = out[out.length - 1], va = fv('satfatAll'), aa = va.length ? sum(va) / va.length : null; if (aa !== null) { o.gold = s === 'ok' && sfGold(aa, set); o.line += s !== 'ok' ? '' : o.gold ? ` With milk, yoghurt and kefir counted too it was ${fm(aa)} a day, under ${set.sfMax}g: brilliant.` : ` Counting milk, yoghurt and kefir too it was ${fm(aa)} a day; under ${set.sfMax}g all in is the best result.`; o.detail = [o.detail, `Counted ${fm(avg)} · all in ${fm(aa)} a day`].filter(Boolean).join(' · '); } }
   });
   // drink
   const ak = days.filter(k => k in S.alc);
@@ -11779,7 +11806,7 @@ function fxAim(id, m) {
   if (id === 'ferm') return 'Something fermented every day: kefir, live yoghurt, kimchi or sauerkraut.';
   if (id === 'fish') return `${set.oilyGoal} oily fish meals: salmon, mackerel, sardines or trout.`;
   if (id === 'sodium') return `Under ${set.naMax}g of sodium a day on average: watch stock cubes, soy sauce and shop-bought sauces.`;
-  if (id === 'satfat') return `Under ${set.sfMax}g a day on average: go lighter on cheese, butter and cream.`;
+  if (id === 'satfat') return `Under ${set.sfLim}g a day on average, milk, yoghurt and kefir aside; under ${set.sfMax}g with them counted is the best result. Go lighter on cheese, butter, cream and pastry.`;
   if (id === 'sugar') return `Under ${set.fsMax}g of added sugar a day on average.`;
   if (id === 'protein') return `${set.protGoal}g a day on average: a high-protein snack on the short days.`;
   if (id === 'fibre') return `${set.fibreGoal}g a day on average: beans, lentils, oats and wholegrains.`;
@@ -11921,7 +11948,7 @@ function lvOf(key) {
     sugar: () => ({ you: av('sugar'), need: set.fsMax, close: 40, lo: true, unit: 'g of added sugar a day', txt: `under ${set.fsMax}g of added sugar a day`, fmt: v => fmtN(v) }),
     sugarmind: () => ({ you: av('sugar'), need: 39.5, close: 67, lo: true, unit: 'g of added sugar a day', txt: 'under 40g of added sugar a day, the lowest group', fmt: v => fmtN(v) }),
     sodium: () => ({ you: av('sodium'), need: set.naMax, close: set.naMax + 0.4, lo: true, unit: 'g of sodium a day', txt: `under ${set.naMax}g of sodium a day (${(set.naMax * 2.5).toFixed(0)}g of salt)`, fmt: v => v.toFixed(1) }),
-    satfat: () => ({ you: av('satfat'), need: set.sfMax, close: set.sfMax + 5, lo: true, unit: 'g of sat fat a day', txt: `under your ${set.sfMax}g of sat fat a day`, fmt: v => fmtN(v) }),
+    satfat: () => ({ you: av('satfat'), need: set.sfLim, close: set.sfLim + 5, lo: true, unit: 'g of sat fat a day', txt: `under your ${set.sfLim}g of sat fat a day (milk, yoghurt and kefir aside)`, fmt: v => fmtN(v) }),
     fish: () => ({ you: av('fish'), need: 1, close: 0.5, unit: 'oily fish a week', txt: 'at least one oily fish a week', fmt: oneDp }),
     red: () => ({ you: av('red'), need: set.redMax, close: set.redMax + 1, lo: true, unit: 'red-meat meals a week', txt: `your limit of ${set.redMax} red-meat meal${set.redMax === 1 ? '' : 's'} a week`, fmt: oneDp }),
     protein: () => { const p = av('protein'); return kg && p !== null ? { you: p / kg, need: 1.6, close: 1.3, unit: 'g of protein per kg a day', txt: 'about 1.6g of protein per kg a day', fmt: v => v.toFixed(1) } : null; },
@@ -11965,7 +11992,7 @@ function fxBenefits() {
   // heart: fibre, oily fish, salt and saturated fat
   const fi = fxNowAvg(M('fibre')), fs = fxNowAvg(M('fish')), na = fxNowAvg(M('sodium')), sf = fxNowAvg(M('satfat'));
   if (fi !== null) {
-    const bad = [na !== null && na > set.naMax ? 'salt' : '', sf !== null && sf > set.sfMax ? 'hooper' : '', fs !== null && fs < set.oilyGoal - 0.25 ? 'fish' : ''].filter(Boolean);
+    const bad = [na !== null && na > set.naMax ? 'salt' : '', sf !== null && sf > set.sfLim ? 'hooper' : '', fs !== null && fs < set.oilyGoal - 0.25 ? 'fish' : ''].filter(Boolean);
     const st = fi >= set.fibreGoal && !bad.length ? 'ok' : fi >= 25 && bad.length <= 1 ? 'mid' : 'off';
     row('fibre', 'Heart', st, `Fibre <b>${fmtN(fi)}g a day</b> over the last month${fs !== null ? `; oily fish ${oneDp(fs)} times a week` : ''}${na !== null ? `; sodium ${na.toFixed(1)}g a day` : ''}${sf !== null ? `; sat fat ${fmtN(sf)}g` : ''}.`,
       fxRes('reynolds', bad[0] || null), lock(['fibre', 'fish', 'sodium', 'satfat'], 'the habits these studies link to a healthier heart and blood pressure.'), ['fibre', 'fish', 'sodium', 'satfat']);
@@ -12085,7 +12112,7 @@ function pcDecode(txt) {
     if (!isObj(it)) return;
     const pl = []; (Array.isArray(it.pl) ? it.pl : []).forEach(x => { const id = pcPlant(x); if (id) { if (!pl.includes(id)) pl.push(id); } else miss.push(String(x)); });
     const sh = pcSh(it.sh, num);
-    items.push({ ...(sh ? { sh } : {}), n: String(it.n || 'Something').slice(0, 80), k: num(it.k, 5000) || 0, p: num(it.p, 400) || 0, f: num(it.f, 150), sa: num(it.sa, 40), fs: num(it.fs, 300), sf: num(it.sf, 200), g: num(it.g, 5000) || undefined, pl, fe: !!it.fe, rm: !!it.rm, oi: !!it.oi });
+    items.push({ ...(sh ? { sh } : {}), n: String(it.n || 'Something').slice(0, 80), k: num(it.k, 5000) || 0, p: num(it.p, 400) || 0, f: num(it.f, 150), sa: num(it.sa, 40), fs: num(it.fs, 300), sf: num(it.sf, 200), g: num(it.g, 5000) || undefined, pl, fe: !!it.fe, rm: !!it.rm, oi: !!it.oi, ...(it.dy !== undefined ? { dy: !!it.dy } : {}) });
   });
   if (!items.length) return { err: "That code didn't have any food in it." };
   const d = DAY_KEY.test(o.d || '') && o.d <= todayKey() ? o.d : null, s = SLOTS.includes(o.s) ? o.s : null;
@@ -13258,7 +13285,7 @@ function mrStats(a, b) {
   const w0 = wAvg(addDays(a, Math.min(6, daysBetween(a, b)))), w1 = wAvg(b);
   return {
     a, b, n: days.length, days, set,
-    plants: avg(wv.map(w => w.v)), weeks: wv, fibre: fv('fibre'), sugar: fv('sugar'), sodium: fv('sodium'), satfat: fv('satfat'), protein: fv('protein'),
+    plants: avg(wv.map(w => w.v)), weeks: wv, fibre: fv('fibre'), sugar: fv('sugar'), sodium: fv('sodium'), satfat: fv('satfat'), satfatAll: fv('satfatAll'), protein: fv('protein'),
     ferm: days.map(k => foodVal('ferm', k)).filter(v => v !== null && v !== undefined).reduce((p, q) => p + q, 0),
     units, unitsWk: alcDays.length ? (units / alcDays.length) * 7 : null, alcN: alcDays.length,
     runs, runsWk: runDays.length ? (runs / runDays.length) * 7 : null,
@@ -13283,7 +13310,7 @@ function mrTiles(s, base) {
   add('fibre', s.fibre, `${fmtN(s.fibre)}g`, 'fibre a day', s.fibre >= set.fibreGoal ? 'ok' : s.fibre >= 25 ? 'mid' : 'off', d('fibre'), true);
   add('sugar', s.sugar, `${fmtN(s.sugar)}g`, 'added sugar a day', s.sugar <= set.fsMax ? 'ok' : s.sugar <= 40 ? 'mid' : 'off', d('sugar'), false);
   add('sodium', s.sodium, fmtNa(s.sodium || 0), 'sodium a day', s.sodium <= set.naMax ? 'ok' : s.sodium <= set.naMax * 1.15 ? 'mid' : 'off', d('sodium'), false);
-  add('satfat', s.satfat, `${fmtN(s.satfat)}g`, 'sat fat a day', s.satfat <= set.sfMax ? 'ok' : s.satfat <= set.sfMax * 1.2 ? 'mid' : 'off', d('satfat'), false);
+  add('satfat', s.satfat, `${fmtN(s.satfat)}g`, 'sat fat a day', s.satfat <= sfL(set) ? 'ok' : s.satfat <= sfL(set) * 1.2 ? 'mid' : 'off', d('satfat'), false);
   add('sleep', s.sleep, `${(s.sleep || 0).toFixed(1)}h`, 'sleep a night', s.sleep >= set.sleepGoal ? 'ok' : s.sleep >= set.sleepGoal - 0.5 ? 'mid' : 'off', d('sleep'), true);
   if (s.wDelta !== null) { const wk = Math.max(1, s.n / 7), rate = s.wDelta / wk, aim = w.goal === 'lose' ? -w.rate : w.goal === 'gain' ? w.rate : 0, ok = w.goal === 'maintain' ? Math.abs(rate) < 0.25 : w.goal === 'lose' ? rate <= aim * 0.6 : rate >= aim * 0.6;
     T.push({ id: 'weight', txt: `${s.wDelta > 0.05 ? '+' : s.wDelta < -0.05 ? '−' : ''}${Math.abs(toU(s.wDelta)).toFixed(1)}`, lab: `${u}, 7-day average`, st: ok ? 'ok' : (w.goal === 'lose' ? rate <= 0 : rate >= 0) ? 'mid' : 'off', mv: 0, tag: ok ? 'on pace' : '' }); }
@@ -13292,8 +13319,8 @@ function mrTiles(s, base) {
   return T.slice(0, 12);
 }
 const MR_UP = { plants: 'the plants went up', alcohol: 'the booze came down', run: 'the runs picked up', fibre: 'the fibre went up', sugar: 'the sugar came down', sleep: 'the sleep got longer', nose: 'your nose had better mornings' };
-const MR_OK = { plants: s => `averaged ${fmtPts(Math.round(s.plants))} plant points a week`, alcohol: s => `kept drinking to ${fmtU(alcR(s.unitsWk))} units a week`, run: s => `ran ${oneDp(s.runsWk)} times a week`, fibre: s => `ate ${fmtN(s.fibre)}g of fibre a day`, sugar: s => `kept added sugar to ${fmtN(s.sugar)}g a day`, sleep: s => `slept ${s.sleep.toFixed(1)} hours a night`, nose: s => `had ${s.noseGood} good nose mornings out of ${s.noseN}` };
-const MR_LOW = { plants: s => `plants averaged ${fmtPts(Math.round(s.plants))} a week against your ${s.set.plantGoal}`, alcohol: s => `drinking averaged ${fmtU(alcR(s.unitsWk))} units a week`, run: s => `runs were ${oneDp(s.runsWk)} a week, against your goal of 2`, fibre: s => `fibre was ${fmtN(s.fibre)}g a day against your ${s.set.fibreGoal}`, sugar: s => `added sugar averaged ${fmtN(s.sugar)}g a day against your ${s.set.fsMax}`, sleep: s => `sleep sat at ${s.sleep.toFixed(1)} hours against your ${s.set.sleepGoal}`, nose: s => `your nose averaged ${s.nose.toFixed(1)} out of 5` };
+const MR_OK = { plants: s => `averaged ${fmtPts(Math.round(s.plants))} plant points a week`, alcohol: s => `kept drinking to ${fmtU(alcR(s.unitsWk))} units a week`, run: s => `ran ${oneDp(s.runsWk)} times a week`, fibre: s => `ate ${fmtN(s.fibre)}g of fibre a day`, sugar: s => `kept added sugar to ${fmtN(s.sugar)}g a day`, satfat: s => (s.satfatAll !== null && s.satfatAll !== undefined && sfGold(s.satfatAll, s.set) ? `kept sat fat under ${s.set.sfMax}g a day even with milk and yoghurt counted (${fmtN(s.satfatAll)}g), which is brilliant` : `kept sat fat to ${fmtN(s.satfat)}g a day as counted`), sleep: s => `slept ${s.sleep.toFixed(1)} hours a night`, nose: s => `had ${s.noseGood} good nose mornings out of ${s.noseN}` };
+const MR_LOW = { plants: s => `plants averaged ${fmtPts(Math.round(s.plants))} a week against your ${s.set.plantGoal}`, alcohol: s => `drinking averaged ${fmtU(alcR(s.unitsWk))} units a week`, run: s => `runs were ${oneDp(s.runsWk)} a week, against your goal of 2`, fibre: s => `fibre was ${fmtN(s.fibre)}g a day against your ${s.set.fibreGoal}`, sugar: s => `added sugar averaged ${fmtN(s.sugar)}g a day against your ${s.set.fsMax}`, satfat: s => `sat fat averaged ${fmtN(s.satfat)}g a day as counted, against ${sfL(s.set)}g`, sleep: s => `sleep sat at ${s.sleep.toFixed(1)} hours against your ${s.set.sleepGoal}`, nose: s => `your nose averaged ${s.nose.toFixed(1)} out of 5` };
 // the written summary
 function mrStory(ym, s, base, tiles) {
   const first = base.lab === 'against your first week', name = ymName(ym);
@@ -13321,7 +13348,7 @@ function mrStory(ym, s, base, tiles) {
 const MR_LIM = [
   { f: 'fs', id: 'sugar', n: 'Added sugar', lim: 'fsMax', fmt: v => `${fmtN(v)}g`, good: () => [`${FX_RES.knuppel} (${FX_SRC.knuppel})`, `${FX_RES.noordam} (${FX_SRC.noordam})`] },
   { f: 'na', id: 'sodium', n: 'Sodium', lim: 'naMax', fmt: v => `${v.toFixed(1)}g`, good: () => [`${FX_RES.salt} (${FX_SRC.salt})`] },
-  { f: 'sf', id: 'satfat', n: 'Sat fat', lim: 'sfMax', fmt: v => `${fmtN(v)}g`, good: () => [`${FX_RES.hooper} (${FX_SRC.hooper})`] }
+  { f: 'sf', id: 'satfat', n: 'Sat fat', lim: 'sfLim', fmt: v => `${fmtN(v)}g`, good: () => [`${FX_RES.hooper} (${FX_SRC.hooper})`] }
 ];
 // where it came from: the planned meals, and the rest by name, as a daily average over the days counted
 function mrSrc(s, f) {
@@ -13342,7 +13369,8 @@ function mrLims(s) {
   const out = MR_LIM.map(L => {
     const v = s[L.id], g = s.set[L.lim]; if (v === null || v === undefined || !g) return '';
     const src = mrSrc(s, L.f), pic = mrPic(shArt(L.id, 46)), over = v > g * 1.02;
-    if (!over) return `<div class="mrlim">${pic}<div><b>${L.n}: ${L.fmt(v)} a day, under the ${L.fmt(g)} line. Well done.</b>${L.good().map(t => `<p>${esc(t)}</p>`).join('')}</div></div>`;
+    const gold = L.id === 'satfat' && s.satfatAll !== null && s.satfatAll !== undefined && sfGold(s.satfatAll, s.set);
+    if (!over) return `<div class="mrlim">${pic}<div><b>${L.n}: ${L.fmt(v)} a day, under the ${L.fmt(g)} line. ${gold ? `And ${L.fmt(s.satfatAll)} with milk, yoghurt and kefir counted, under ${s.set.sfMax}g: brilliant.` : L.id === 'satfat' && s.satfatAll ? `Well done. With milk, yoghurt and kefir counted it was ${L.fmt(s.satfatAll)}; under ${s.set.sfMax}g is the best result.` : 'Well done.'}</b>${L.good().map(t => `<p>${esc(t)}</p>`).join('')}</div></div>`;
     const top = src && src.top.filter(x => x.v >= (L.f === 'na' ? 0.05 : 0.5));
     const where = src ? `The plan came to ${L.fmt(src.plan)} a day and what you added on top to ${L.fmt(src.added)}${src.kinds > 1 ? `, across ${src.kinds} different foods` : ''}.${top.length ? ` The biggest: ${joinAnd(top.map(x => `${x.n} (${L.fmt(x.v)} a day)`))}.` : ''}` : '';
     const t0 = top && top[0], half = t0 ? v - t0.v / 2 : null;
@@ -13726,9 +13754,11 @@ function gmDay(k, live) {
   [['satfat', live ? c.eatSF : c.planSF, c.planSF], ['sugar', live ? c.eatFS : c.planFS, c.planFS], ['sodium', live ? c.eatNa : c.planNa, c.planNa]].forEach(([id, v, pv]) => {
     const lim = g[id]; let lp = gmLimPts(v, lim, 10);
     if (live && lp[0] >= 0) lp = [0, v > lim + 0.05 ? 'off' : 'pend'];
-    const over = v - lim, pct = Math.round((over / lim) * 100);
-    add({ id, art: id, n: `${GM_TXT[id]} ${gmFmt(id, v)}`, aim: `${GM_TXT[id]} under ${gmFmt(id, lim)}`, got: lp[0], max: 10, st: lp[1], lim, plan: pv,
-      line: over <= 0.05 ? `${gmFmt(id, -over)} under the limit` : `${gmFmt(id, over)} over, ${pct}% over the limit`, prog: `${GM_SHORT[id]} ${gmFmt(id, v).replace(/g$/, '')}/${gmFmt(id, lim)}` });
+    const over = v - lim, pct = Math.round((over / lim) * 100), sset = setAt(k), all = id === 'satfat' ? (live ? c.eatSFall : c.planSFall) : null;
+    const gold = id === 'satfat' && over <= 0.05 && all !== null && sfGold(all, sset) && lp[1] !== 'off';
+    const extra = id !== 'satfat' || over > 0.05 || all === null ? '' : gold ? `; ${fmtN(all)}g with milk and yoghurt counted too, under ${sset.sfMax}g: brilliant` : `; ${fmtN(all)}g with milk and yoghurt counted, so not quite the ${sset.sfMax}g best`;
+    add({ id, art: id, n: `${GM_TXT[id]} ${gmFmt(id, v)}`, aim: `${GM_TXT[id]} under ${gmFmt(id, lim)}`, got: lp[0], max: 10, st: lp[1], lim, plan: pv, gold,
+      line: over <= 0.05 ? `${gmFmt(id, -over)} under the limit${extra}` : `${gmFmt(id, over)} over, ${pct}% over the limit`, prog: `${GM_SHORT[id]} ${gmFmt(id, v).replace(/g$/, '')}/${gmFmt(id, lim)}${gold ? ' ★' : ''}` });
   });
   // fermented, oily fish, new plants
   if (c.fermPlan || c.fermEat) { const ok = live ? c.fermEat : c.fermPlan; add({ id: 'ferm', art: 'ferm', n: 'Something fermented', aim: `Fermented: ${c.fermSrc.length ? c.fermSrc[0] : 'planned'}`, got: ok ? 5 : 0, max: 5, st: ok ? 'ok' : live ? 'pend' : 'off', line: c.fermSrc.length ? c.fermSrc.join(', ') : '', prog: ok ? 'Fermented' : 'Fermented to come' }); }
