@@ -2292,7 +2292,7 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 <div id="fx" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.TP_VERSION = '3.35.0';</script>
+<script>window.TP_VERSION = '3.35.1';</script>
 <script>
 /* Thirty Plants: ingredient, plant and recipe data.
    Nutrition is per 100g (dry weight for pasta, rice and grains; drained weight for tinned pulses).
@@ -7472,7 +7472,7 @@ function stepHtml(M, s, i, cur) {
     const tot = {}, from = {}; s.gr.entries.forEach(e => s.gr.r.items.forEach(it => { tot[it.i] = (tot[it.i] || 0) + it.g * e.m; if (it.from) from[it.i] = it.from; }));
     const sw = swapList(s.gr.r);
     title = 'Get the ingredients out';
-    body = `<p class="psub">${M.cook ? (M.n > 1 ? `${M.n} portions, ${fmtN(M.o.k)} kcal each` : `${M.k === todayKey() ? "Today's" : `The ${fmtDay(M.k)}`} portion, ${fmtN(M.o.k)} kcal`) : `For ${s.gr.n} portion${s.gr.n > 1 ? 's' : ''}`}</p>${sw.length ? `<p class="swapin">${ic('swap')}<span>Swapped this week: ${esc(sw.map(x => x.text).join('; '))}.</span></p>` : ''}<ul class="ilist ik pings">${ingRows(Object.entries(tot).map(([id, g]) => [id, g, from[id] ? ` <span class="muted for">for ${esc(shortN(from[id]))}</span>` : '']), M.cook ? 'Total' : `Total for ${s.gr.n} portion${s.gr.n > 1 ? 's' : ''}`, false, ING, null, outLeft(s.gr.r, s.gr.entries[0].k, s.gr.s, s.gr.sumM), s.gr.r.id)}</ul>`;
+    body = `<p class="psub">${M.cook ? (M.n > 1 ? `${M.n} portions, ${fmtN(M.o.k)} kcal each` : `${M.k === todayKey() ? "Today's" : `The ${fmtDay(M.k)}`} portion, ${fmtN(M.o.k)} kcal`) : `For ${s.gr.n} portion${s.gr.n > 1 ? 's' : ''}`}</p>${sw.length ? `<p class="swapin">${ic('swap')}<span>Swapped this week: ${esc(sw.map(x => x.text).join('; '))}.</span></p>` : ''}${M.cook ? `<ul class="ilist ik pings">${ingRows(Object.entries(tot).map(([id, g]) => [id, g, from[id] ? ` <span class="muted for">for ${esc(shortN(from[id]))}</span>` : '']), 'Total', false, ING, null, outLeft(s.gr.r, s.gr.entries[0].k, s.gr.s, s.gr.sumM), s.gr.r.id)}</ul>` : prepIngs(M.st, M.key, s.gr, tot, from)}`;
   } else if (s.kind === 'do') {
     title = s.text;
     const mine = M.all.filter(x => x.kind === 'do' && x.gr === s.gr), plan = amtPlan(s.gr.r, mine.map(x => x.text)), tot = {};
@@ -10248,7 +10248,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const pg = e.target.dataset && e.target.dataset.pg;
-  if (pg && ING[pg]) { const v = +e.target.value, t = e.target.dataset; if (v > 0 && v < 20000) { pgSet(t.st, t.key, t.s, t.r, pg, v); save(); render(); toast(`${shortN(pg)}: ${fmtN(v)}${ING[pg].ml ? 'ml' : 'g'} for the batch${UI.pkKeep === false ? ', portions kept the same' : ', calories kept'}`); } return; }
+  if (pg && ING[pg]) { const v = +e.target.value, t = e.target.dataset; if (v > 0 && v < 20000 && Math.abs(pgTot(pgEntries(t.st, t.key, t.s, t.r), pg) - v) >= 0.5) { pgSet(t.st, t.key, t.s, t.r, pg, v); save(); render(); toast(`${shortN(pg)}: ${fmtN(v)}${ING[pg].ml ? 'ml' : 'g'} for the batch${UI.pkKeep === false ? ', portions kept the same' : ', calories kept'}`); } return; }
   if (e.target.id === 'ck-w' && e.target.value !== '' && +e.target.value === 0) ACT.ckwna({ v: '1' });
   if (e.target.id === 'wz-date' && WZ && e.target.value) { WZ.start = e.target.value; WZ.from = null; ['b', 'l'].forEach(s => { WZ.picks[s] = WZ.picks[s].slice(0, wzMax(s)); }); renderWZ(); }
   if (e.target.id === 'chg-r' && SH && SH.type === 'chg') { SH.r = e.target.value; renderSheet(); }
@@ -14681,6 +14681,7 @@ function render() {
   if (RV) renderRV();
   else if (wm && !UI.trends && !WZ && !PM && !SH && S.revSeen !== todayKey() && !ckSaved(todayKey())) { const due = rvDue(); if (due) { S.revSeen = todayKey(); save(); openReview(due, 'auto'); } }
   if (GM) gmRender(); else gmMaybeAims();
+  if (PM) renderPrep();
 }
 
 /* one-off repair (3.9.1). In the week of 12 Oct a night out went from 2 to 3½ pints by being taken off and put back,

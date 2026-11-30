@@ -1,4 +1,4 @@
-THIRTY PLANTS 3.35.0: putting it on your Android phone
+THIRTY PLANTS 3.35.1: putting it on your Android phone
 
 The app has to be opened from a web address (not as a file) for Chrome to install it.
 Free route with GitHub Pages:
@@ -88,4 +88,8 @@ you'd started prepping that batch. Week options > Change a meal on some days cha
 to a recipe you choose or the planner's pick; a breakfast or lunch change part-way through a batch is cooked as its
 own batch the evening before the first day, and what was planned for those days drops off the prep plan and
 shopping list.
+
+Prep-day amounts (3.35.1): in Start prep, the "Get the ingredients out" step now has the same editable amounts as
+the Prep tab: type the grams you're actually using for any ingredient (or step whole onions, lemons and garlic up
+and down), with Keep the calories deciding whether the portions resize or the calories change.
 
