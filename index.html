@@ -2292,7 +2292,7 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 <div id="fx" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.TP_VERSION = '3.35.1';</script>
+<script>window.TP_VERSION = '3.35.2';</script>
 <script>
 /* Thirty Plants: ingredient, plant and recipe data.
    Nutrition is per 100g (dry weight for pasta, rice and grains; drained weight for tinned pulses).
@@ -7225,6 +7225,14 @@ const pgEntries = (st, key, s, rid) => { const se = sessions(st, weekMode(st)).f
 const pgTot = (E, i) => E.reduce((a, x) => a + x.o.r.items.filter(it => it.i === i).reduce((b, it) => b + it.g, 0) * x.o.m, 0);
 // sets the batch's total of one ingredient: with "keep the calories" on, the portions resize around it, so the
 // amount per portion is found in a few rounds; with it off, the portions stay as they were
+function pgOmit(st, key, s, rid, i) {
+  const E = pgEntries(st, key, s, rid); if (!E.length) return;
+  const it = E[0].o.r.items.find(x => x.i === i); if (!it) return; // already out (a re-drawn box fires its change again)
+  const orig = it.from || i;
+  pgSet(st, key, s, rid, i, null);
+  freezeEaten(st); putChange(E[0].k, s, orig, 'omit', 'batch');
+  save(); render(); toast(`Left out the ${shortN(orig).toLowerCase()}. Put back, under the list, undoes it`);
+}
 function pgSet(st, key, s, rid, i, G) {
   let E = pgEntries(st, key, s, rid); if (!E.length) return;
   setAmt({ st, rid, key: '@k:' + i }, G === null || UI.pkKeep !== false ? null : 1);
@@ -7241,20 +7249,22 @@ const pgCount = i => { const g = ING[i]; return g && g.u && g.uw >= 4 && !g.ml &
 function prepIngs(st, key, gr, tot, from) {
   const k0 = gr.entries.map(e => e.k).find(k => haveable(k, gr.s, dayCalc(k).slots[gr.s])), o0 = k0 ? dayCalc(k0).slots[gr.s] : null;
   const have = o0 ? Object.fromEntries(mealHave(k0, gr.s, o0).map(x => [x.i, x.src])) : null;
+  const outT = have ? null : peekPrep(st, key).out || {}, outK = i => `${gr.r.id}:${gr.s}:${i}`;
   const sw = weekSw(st, gr.r.id), keep = UI.pkKeep !== false, ids = Object.keys(tot).filter(i => i !== 'losalt' && tot[i] > 0);
   const da = `data-st="${st}" data-key="${key}" data-s="${gr.s}" data-r="${gr.r.id}"`;
   const rows = ids.map(i => {
     const g = tot[i], src = have ? have[i] : undefined, own = (AMT + i) in sw, more = ('@k:' + i) in sw, unit = ING[i].ml ? 'ml' : 'g';
-    const box = have ? `<button class="pgbox" role="checkbox" aria-checked="${!!src}" ${src === 'left' ? 'disabled' : `data-a="pgot" data-k="${k0}" data-s="${gr.s}" data-i="${i}"`} aria-label="${esc(ING[i].n)}: got it in"><span class="box">${ic('check')}</span></button>` : '<span></span>';
+    const box = have ? `<button class="pgbox" role="checkbox" aria-checked="${!!src}" ${src === 'left' ? 'disabled' : `data-a="pgot" data-k="${k0}" data-s="${gr.s}" data-i="${i}"`} aria-label="${esc(ING[i].n)}: got it in"><span class="box">${ic('check')}</span></button>`
+      : `<button class="pgbox" role="checkbox" aria-checked="${!!outT[outK(i)]}" data-a="pgout" ${da} data-i="${i}" aria-label="${esc(ING[i].n)}: ticked off"><span class="box">${ic('check')}</span></button>`;
     // things counted whole (onions, lemons, garlic) step in quarters or ones; everything else is grams
     const ct = pgCount(i), sub = [ct ? (ING[i].uw >= 20 ? fmtG(g) : '') : /\d(k?g|ml)\b|litres/.test(fmtQ(i, g)) ? '' : fmtQ(i, g), from[i] ? `for ${shortN(from[i])}` : '', HAVE_SRC[src] || '', own ? (more ? 'your amount, more calories' : 'your amount, calories kept') : ''].filter(Boolean);
-    const amt = ct ? (() => { const c = Math.max(ct, Math.round(g / ING[i].uw / ct) * ct); return `<span class="pgg pgc"><button class="pgst" data-a="pgstep" data-d="-1" ${da} data-i="${i}" data-g="${g}" ${c <= ct ? 'disabled' : ''} aria-label="Less ${esc(ING[i].n)}">−</button><b>${frac(c, ct)}</b><button class="pgst" data-a="pgstep" data-d="1" ${da} data-i="${i}" data-g="${g}" aria-label="More ${esc(ING[i].n)}">+</button><span>${esc(plural(ING[i].u, c))}</span></span>`; })()
+    const amt = ct ? (() => { const c = Math.max(ct, Math.round(g / ING[i].uw / ct) * ct); return `<span class="pgg pgc"><button class="pgst" data-a="pgstep" data-d="-1" ${da} data-i="${i}" data-g="${g}" aria-label="${c <= ct ? `Leave out ${esc(ING[i].n)}` : `Less ${esc(ING[i].n)}`}">−</button><b>${frac(c, ct)}</b><button class="pgst" data-a="pgstep" data-d="1" ${da} data-i="${i}" data-g="${g}" aria-label="More ${esc(ING[i].n)}">+</button><span>${esc(plural(ING[i].u, c))}</span></span>`; })()
       : `<span class="pgg"><input type="number" inputmode="decimal" min="0" step="${g >= 100 ? 5 : 1}" value="${g >= 20 ? Math.round(g) : +g.toFixed(1)}" data-pg="${i}" ${da} aria-label="${esc(ING[i].n)} for the batch, in ${unit}"><span>${unit}</span></span>`;
-    return `<div class="pgrow ${src ? 'in' : ''}">${box}<span class="pgn"><button class="pgname" data-a="pgswap" data-r="${gr.r.id}" data-k="${gr.entries[0].k}" data-s="${gr.s}" data-i="${i}" aria-label="Swap or leave out ${esc(ING[i].n)}">${esc(ingLabel(gr.r.id, i, ING[i].n))}${ic('swap')}</button>${sub.length || own ? `<small>${esc(sub.join(' · '))}${own ? ` <button class="pgreset" data-a="pgreset" ${da} data-i="${i}">Reset</button>` : ''}</small>` : ''}</span>${amt}</div>`;
+    return `<div class="pgrow ${src || (outT && outT[outK(i)]) ? 'in' : ''}">${box}<span class="pgn"><button class="pgname" data-a="pgswap" data-r="${gr.r.id}" data-k="${gr.entries[0].k}" data-s="${gr.s}" data-i="${i}" aria-label="Swap or leave out ${esc(ING[i].n)}">${esc(ingLabel(gr.r.id, i, ING[i].n))}${ic('swap')}</button>${sub.length || own ? `<small>${esc(sub.join(' · '))}${own ? ` <button class="pgreset" data-a="pgreset" ${da} data-i="${i}">Reset</button>` : ''}</small>` : ''}</span>${amt}</div>`;
   }).join('');
-  const nIn = have ? ids.filter(i => have[i]).length : 0, kc = gr.entries.length ? Math.round(gr.entries.reduce((a, e) => a + dayCalc(e.k).slots[gr.s].k, 0) / gr.entries.length) : 0;
+  const nIn = have ? ids.filter(i => have[i]).length : ids.filter(i => outT[outK(i)]).length, kc = gr.entries.length ? Math.round(gr.entries.reduce((a, e) => a + dayCalc(e.k).slots[gr.s].k, 0) / gr.entries.length) : 0;
   return `<div class="pging">
-    <div class="pghead"><span class="small">${have ? `<b>${nIn} of ${ids.length}</b> in` : 'Amounts for the batch'}${kc ? ` · about ${fmtN(kc)} kcal a portion` : ''}</span>${have ? `<button class="btn sm ghost" data-a="pscan" ${da} data-k="${k0}">${ic('scan')}Scan</button>` : ''}</div>
+    <div class="pghead"><span class="small">${have ? `<b>${nIn} of ${ids.length}</b> in` : `<b>${nIn} of ${ids.length}</b> ticked off`}${kc ? ` · about ${fmtN(kc)} kcal a portion` : ''}</span>${have ? `<button class="btn sm ghost" data-a="pscan" ${da} data-k="${k0}">${ic('scan')}Scan</button>` : ''}</div>
     <button class="pgtog" role="switch" aria-checked="${keep}" data-a="pgkeep"><span><b>Keep the calories</b><small>${keep ? 'Change an amount and the portions resize so each box stays on its calories.' : 'Change an amount and the portions stay the same size; the calories go up or down with it.'}</small></span><span class="switch"><span></span></span></button>
     <div class="pgrows">${rows}</div>${(() => { const lo = outLeft(gr.r, gr.entries[0].k, gr.s, gr.sumM || gr.entries.reduce((x, e) => x + e.m, 0)); return lo ? `<ul class="ilist pgout">${lo}</ul>` : ''; })()}</div>`;
 }
@@ -9563,11 +9573,12 @@ const ACT = {
     if (spareUntil(x) <= k) S.spare = S.spare.filter(y => y !== x); else x.skip = k;
     save(); render();
   },
+  pgout(d) { const ps = prepState(d.st, d.key), k = `${d.r}:${d.s}:${d.i}`; ps.out = ps.out || {}; if (ps.out[k]) delete ps.out[k]; else ps.out[k] = 1; save(); render(); },
   pgot(d) { const msg = haveToggle(d.k, d.s, d.i); if (msg === null) return; save(); render(); if (msg) toast(msg); },
   pgkeep() { UI.pkKeep = UI.pkKeep === false; try { localStorage.setItem('tp.pkeep', UI.pkKeep ? '1' : '0'); } catch (e) { /* ignore */ } render(); },
   pgstep(d) {
     const ing = ING[d.i], step = pgCount(d.i); if (!ing || !step) return;
-    const c = Math.max(step, Math.round(+d.g / ing.uw / step) * step), nv = +(c + +d.d * step).toFixed(2); if (nv < step) return;
+    const c = Math.max(step, Math.round(+d.g / ing.uw / step) * step), nv = +(c + +d.d * step).toFixed(2); if (nv < step) { pgOmit(d.st, d.key, d.s, d.r, d.i); return; }
     pgSet(d.st, d.key, d.s, d.r, d.i, nv * ing.uw); save(); render();
     toast(`${shortN(d.i)}: ${frac(nv, step)} ${plural(ing.u, nv)} for the batch${UI.pkKeep === false ? ', portions kept the same' : ', calories kept'}`);
   },
@@ -10248,7 +10259,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const pg = e.target.dataset && e.target.dataset.pg;
-  if (pg && ING[pg]) { const v = +e.target.value, t = e.target.dataset; if (v > 0 && v < 20000 && Math.abs(pgTot(pgEntries(t.st, t.key, t.s, t.r), pg) - v) >= 0.5) { pgSet(t.st, t.key, t.s, t.r, pg, v); save(); render(); toast(`${shortN(pg)}: ${fmtN(v)}${ING[pg].ml ? 'ml' : 'g'} for the batch${UI.pkKeep === false ? ', portions kept the same' : ', calories kept'}`); } return; }
+  if (pg && ING[pg]) { const v = +e.target.value, t = e.target.dataset; if (e.target.value.trim() !== '' && v === 0) { pgOmit(t.st, t.key, t.s, t.r, pg); return; } if (v > 0 && v < 20000 && Math.abs(pgTot(pgEntries(t.st, t.key, t.s, t.r), pg) - v) >= 0.5) { pgSet(t.st, t.key, t.s, t.r, pg, v); save(); render(); toast(`${shortN(pg)}: ${fmtN(v)}${ING[pg].ml ? 'ml' : 'g'} for the batch${UI.pkKeep === false ? ', portions kept the same' : ', calories kept'}`); } return; }
   if (e.target.id === 'ck-w' && e.target.value !== '' && +e.target.value === 0) ACT.ckwna({ v: '1' });
   if (e.target.id === 'wz-date' && WZ && e.target.value) { WZ.start = e.target.value; WZ.from = null; ['b', 'l'].forEach(s => { WZ.picks[s] = WZ.picks[s].slice(0, wzMax(s)); }); renderWZ(); }
   if (e.target.id === 'chg-r' && SH && SH.type === 'chg') { SH.r = e.target.value; renderSheet(); }

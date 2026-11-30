@@ -1,4 +1,4 @@
-THIRTY PLANTS 3.35.1: putting it on your Android phone
+THIRTY PLANTS 3.35.2: putting it on your Android phone
 
 The app has to be opened from a web address (not as a file) for Chrome to install it.
 Free route with GitHub Pages:
@@ -92,4 +92,8 @@ shopping list.
 Prep-day amounts (3.35.1): in Start prep, the "Get the ingredients out" step now has the same editable amounts as
 the Prep tab: type the grams you're actually using for any ingredient (or step whole onions, lemons and garlic up
 and down), with Keep the calories deciding whether the portions resize or the calories change.
+
+Prep fixes (3.35.2): ingredient boxes can be ticked off all the way through a prep (before, they disappeared once the
+first step was ticked); before prep starts a tick still means "got it in". Typing 0 for an ingredient, or pressing −
+at its smallest amount, leaves it out of the batch; it shows under the list with Put back.
 
