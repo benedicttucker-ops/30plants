@@ -1,4 +1,4 @@
-THIRTY PLANTS 3.34.0: putting it on your Android phone
+THIRTY PLANTS 3.35.0: putting it on your Android phone
 
 The app has to be opened from a web address (not as a file) for Chrome to install it.
 Free route with GitHub Pages:
@@ -80,4 +80,12 @@ day from milk, yoghurt and kefir isn't counted against it (cheese, butter and cr
 result, shown with a star on the day's aims and called out in the weekly review, the monthly wrap-up and Trends. Every
 day already in the app is worked out this way, including the latte; foods logged from codes count as dairy when the
 code marks them or when they're plainly milk, yoghurt or kefir by name.
+
+Mid-week changes (3.35.0): Set up week on the week you're in now re-plans from today or tomorrow (your choice);
+earlier days stay exactly as they are, and it no longer moves the day your weeks start on. Breakfasts and lunches
+whose batch day has already passed get a new batch the evening before the first re-planned day (or today), unless
+you'd started prepping that batch. Week options > Change a meal on some days changes one meal on the days you pick,
+to a recipe you choose or the planner's pick; a breakfast or lunch change part-way through a batch is cooked as its
+own batch the evening before the first day, and what was planned for those days drops off the prep plan and
+shopping list.
 

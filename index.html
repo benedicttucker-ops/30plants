@@ -2292,7 +2292,7 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 <div id="fx" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.TP_VERSION = '3.34.0';</script>
+<script>window.TP_VERSION = '3.35.0';</script>
 <script>
 /* Thirty Plants: ingredient, plant and recipe data.
    Nutrition is per 100g (dry weight for pasta, rice and grains; drained weight for tinned pulses).
@@ -4726,6 +4726,11 @@ function normalise(s) {
     if (!isObj(w.left)) { delete w.left; return; }
     Object.keys(w.left).forEach(i => { const o = w.left[i]; if (!ING[i] || !isObj(o) || !Number.isFinite(+o.g) || +o.g < 0) { delete w.left[i]; return; } o.g = +o.g; if (o.until !== undefined && o.until !== null && !DAY_KEY.test(o.until)) delete o.until; });
   });
+  Object.values(s.weeks).forEach(w => {
+    if (!w || w.xs === undefined) return;
+    w.xs = Array.isArray(w.xs) ? w.xs.filter(x => isObj(x) && typeof x.key === 'string' && DAY_KEY.test(x.date || '') && ['b', 'l', 's'].includes(x.s) && Array.isArray(x.days) && (x.days = x.days.filter(k => DAY_KEY.test(k))).length) : [];
+    if (!w.xs.length) delete w.xs;
+  });
   // saved foods; the first time, built from everything already logged
   s.foods = isObj(s.foods) ? s.foods : {};
   Object.values(s.foods).forEach(e => { if (isObj(e)) amtOk(e); });
@@ -5105,13 +5110,44 @@ function weekCalc(st) {
 /* ───────────── batches ───────────── */
 function sessions(st, mode) {
   const days = weekDays(st), lunchDays = days.filter(isBatchLunchDay), pre = addDays(st, -1);
-  if (mode === 'one') return [{ key: 'A', date: pre, lunch: lunchDays, bfast: days }];
-  return [
+  if (mode === 'one') return sessXs(st, [{ key: 'A', date: pre, lunch: lunchDays, bfast: days }]);
+  return sessXs(st, [
     { key: 'A', date: pre, lunch: lunchDays.filter(d => daysBetween(st, d) <= 3), bfast: days.slice(0, 4) },
     { key: 'B', date: days[3], lunch: lunchDays.filter(d => daysBetween(st, d) >= 4), bfast: days.slice(4) }
-  ];
+  ]);
 }
-const sessDays = (se, s) => s === 'b' ? se.bfast : se.lunch;
+/* 3.35: extra batches (w.xs), made when a breakfast or lunch changes part-way through a week. Each is cooked on its
+   own date for its own days, which the week's usual sessions then leave out. Snacks keep their own list (snk) */
+function sessXs(st, base) {
+  base.forEach(se => { se.snk = se.lunch; });
+  const xs = (S.weeks[st] && S.weeks[st].xs) || [];
+  if (!xs.length) return base;
+  const out = base.slice();
+  xs.forEach(x => {
+    const f = x.s === 'b' ? 'bfast' : x.s === 'l' ? 'lunch' : 'snk', set = new Set(x.days);
+    base.forEach(se => { se[f] = se[f].filter(k => !set.has(k)); });
+    // extra batches cooked on the same day are one session
+    let se = out.find(o => o.xs && o.date === x.date);
+    if (!se) out.push(se = { key: x.key, date: x.date, xs: true, lunch: [], bfast: [], snk: [] });
+    se[f] = [...new Set(se[f].concat(x.days))].sort();
+  });
+  return out;
+}
+const sessDays = (se, s) => s === 'b' ? se.bfast : s === 'l' ? se.lunch : (se.snk || se.lunch);
+const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+// a new extra batch: any earlier one for the same meal gives up these days
+function xsAdd(st, s, date, days) {
+  const w = W(st), set = new Set(days);
+  w.xs = (w.xs || []).map(x => (x.s === s ? Object.assign(x, { days: x.days.filter(k => !set.has(k)) }) : x)).filter(x => x.days.length);
+  w.xn = (w.xn || 0) + 1;
+  w.xs.push({ key: `X${w.xn}`, date, s, days: days.slice().sort() });
+}
+// plans only the empty slots ok() allows; the others are held while the planner runs, so they stay empty
+function planSome(st, ok, prefs) {
+  const held = [];
+  weekDays(st).forEach(k => { const d = D(k); SLOTS.forEach(s => { if (!d.sl[s] && !ok(k, s)) { d.sl[s] = '@hold'; held.push([d, s]); } }); });
+  try { planWeek(st, false, prefs); } finally { held.forEach(([d, s]) => { if (d.sl[s] === '@hold') delete d.sl[s]; }); FOODC = {}; TC = null; save(); }
+}
 const sessName = se => DOWL[dayIndex(se.date)];
 function storageFor(r, off) { if (off <= fridgeLife(r)) return packable(r) && !SNACKPACK[r.id][1] ? 'cupboard' : 'fridge'; if (r.fz) return 'freezer'; return 'over'; }
 function suggestMode(st) {
@@ -5329,12 +5365,12 @@ function candidate(st, days, prefs, carry, cUntil) {
   const fav = (r, k) => (S.favs[r.id] ? 3 : 0) - (lastWk.has(r.id) ? 3 : 0) + packBonus(r, k) * 3;
 
   for (const s of ['b', 'l']) {
-    let prev = null; const pp = P(s);
-    sess.forEach((se, j) => {
+    let prev = null, j = 0; const pp = P(s);
+    sess.slice().sort(byDate).forEach(se => {
       const ds = sessDays(se, s).filter(k => !cur[days.indexOf(k)][s]);
       if (!ds.length) return;
       // two batches are always two recipes: a single pick is the first batch's, and the planner chooses a different one for the second
-      let r = pp[j] ? R[pp[j]] : null;
+      let r = pp[j] ? R[pp[j]] : null; j++;
       if (!r) {
         const offs = ds.map(k => daysBetween(se.date, k));
         // red meat stays out of batches: a batch is eaten on several days
@@ -5420,7 +5456,7 @@ function candidate(st, days, prefs, carry, cUntil) {
     const need = PS().protGoal - estProtein(cur[i]);
     // workdays get a shop-bought snack (unless set otherwise); nothing to pack on those days
     const shopD = PS().snackShop === 'all' || (PS().snackShop !== 'home' && dayIndex(days[i]) < 5);
-    const se = !shopD && PS().prepSnacks && isBatchLunchDay(days[i]) ? sess.find(x => x.lunch.includes(days[i])) : null, off = se ? daysBetween(se.date, days[i]) : 0;
+    const se = !shopD && PS().prepSnacks && isBatchLunchDay(days[i]) ? sess.find(x => sessDays(x, 's').includes(days[i])) : null, off = se ? daysBetween(se.date, days[i]) : 0;
     const fit = r => (snackN[r.id] || 0) < (ps.length || se ? 3 : 2) && (fermNow || r.fermBase);
     const ok0 = r => fit(r) && !!r.shop === shopD;
     const ok = se ? r => ok0(r) && packable(r) && SNACKPACK[r.id][0] >= off : ok0;
@@ -5926,7 +5962,7 @@ function todayPrompts() {
       if (!M || !M.all.length) return;
       if (M.fin || se.date < tk) M.groups.forEach(gr => gr.entries.forEach(e => { if (e.store === 'freezer' && addDays(e.k, -1) === tk) defrost.push(`${DOWL[dayIndex(e.k)]}'s ${SLOTNAME[gr.s].toLowerCase()}`); }));
       if (se.date === tk && !M.fin) {
-        const n = M.all.length, covers = [se.lunch.length ? `Lunches ${dayList(se.lunch)}` : '', `breakfasts ${dayList(se.bfast)}`].filter(Boolean).join(' · ');
+        const n = M.all.length, covers = [se.lunch.length ? `Lunches ${dayList(se.lunch)}` : '', se.bfast.length ? `breakfasts ${dayList(se.bfast)}` : ''].filter(Boolean).join(' · ');
         cards.push(`<button class="tprep" data-a="pmopen" data-st="${st}" data-key="${se.key}">${idl(art({ type: 'box', main: 'green', cols: ['green', 'orange', 'red'] }, 48))}<span class="t"><span class="eyebrow">Prep day</span><b>${sessName(se)} prep · ${M.done ? `${M.done} of ${n} steps done` : `about ${fmtMins(M.mins)}`}</b><small>${esc(capF(covers))}</small></span><span class="go">${ic('play')}</span></button>`);
       }
     });
@@ -7223,7 +7259,7 @@ function prepIngs(st, key, gr, tot, from) {
     <div class="pgrows">${rows}</div>${(() => { const lo = outLeft(gr.r, gr.entries[0].k, gr.s, gr.sumM || gr.entries.reduce((x, e) => x + e.m, 0)); return lo ? `<ul class="ilist pgout">${lo}</ul>` : ''; })()}</div>`;
 }
 function vPrep() {
-  const st = UI.week, w = S.weeks[st] || { mode: 'auto' }, sug = suggestMode(st), mode = weekMode(st), sess = sessions(st, mode);
+  const st = UI.week, w = S.weeks[st] || { mode: 'auto' }, sug = suggestMode(st), mode = weekMode(st), sess = sessions(st, mode).sort(byDate);
   if (!weekCalc(st).planned) return `${weekNav(st)}${emptyBlock(`Nothing to prep for ${fmtRange(st)} yet.`)}`;
   const seg = `<div class="seg" role="group" aria-label="Batch plan">${[['auto', 'Suggested'], ['one', 'One batch'], ['two', 'Two batches']].map(([v, l]) => `<button data-a="mode" data-v="${v}" aria-pressed="${(w.mode || 'auto') === v}">${l}</button>`).join('')}</div>`;
   let note;
@@ -7233,7 +7269,7 @@ function vPrep() {
   else note = '';
   const body = sess.map(se => {
     const groups = prepGroups(se), mins = groups.reduce((a, gr) => a + gr.r.t, 0), M = prepModel(st, se.key);
-    const covers = [se.lunch.length ? `lunches ${dayList(se.lunch)}` : '', `breakfasts ${dayList(se.bfast)}`, S.set.prepSnacks && se.lunch.length ? `snacks ${dayList(se.lunch)}` : ''].filter(Boolean).join(' · ');
+    const covers = [se.lunch.length ? `lunches ${dayList(se.lunch)}` : '', se.bfast.length ? `breakfasts ${dayList(se.bfast)}` : '', S.set.prepSnacks && se.snk.length ? `snacks ${dayList(se.snk)}` : ''].filter(Boolean).join(' · ');
     const inner = groups.length ? groups.map(gr => {
       const tot = {}, from = {}; gr.entries.forEach(e => gr.r.items.forEach(it => { tot[it.i] = (tot[it.i] || 0) + it.g * e.m; if (it.from) from[it.i] = it.from; }));
       const n = gr.entries.length, sl = SLOTNAME[gr.s].toLowerCase(), sw = swapList(gr.r);
@@ -7246,7 +7282,7 @@ function vPrep() {
         <div><button class="btn sm" data-a="bswap" data-key="${se.key}" data-s="${gr.s}" ${gr.s === 's' ? `data-ks="${gr.entries.map(e => e.k).join(',')}"` : ''}>${ic('edit')}Swap ${sl}</button></div></div></div>`;
     }).join('') : M.ps.fin ? `<div class="batch"><p class="muted" style="margin:0">Everything from this batch has been eaten.</p></div>`
       : `<div class="batch"><p class="muted" style="margin:0">Nothing to batch-cook in this session.</p><div class="btnrow"><button class="btn sm" data-a="bswap" data-key="${se.key}" data-s="l">Choose a lunch</button><button class="btn sm" data-a="bswap" data-key="${se.key}" data-s="b">Choose a breakfast</button></div></div>`;
-    return `<section class="session"><header><span class="eyebrow">${se.key === 'A' ? 'Before the week' : 'After work'}</span><span class="d">${fmtDay(se.date)}</span><span class="small muted">${covers}${mins ? ` · about ${fmtMins(mins)}` : ''}</span>${prepCta(M)}</header>${inner}</section>`;
+    return `<section class="session"><header><span class="eyebrow">${se.key === 'A' ? 'Before the week' : se.xs ? 'Extra batch' : 'After work'}</span><span class="d">${fmtDay(se.date)}</span><span class="small muted">${covers}${mins ? ` · about ${fmtMins(mins)}` : ''}</span>${prepCta(M)}</header>${inner}</section>`;
   }).join('');
   return `${weekNav(st)}${prepWeekCard(st, sess)}${seg}${note}${body}${S.set.weekendBatch ? '' : '<p class="small muted">Weekend lunches are cooked fresh. Settings can add them to the batch.</p>'}`;
 }
@@ -7480,7 +7516,7 @@ function renderPrep() {
   const M = modelFor(PM.st, PM.key);
   if (!M || !M.all.length) { closePrep(); return; }
   const old = $('pm-body'), keep = old ? old.scrollTop : 0, se = M.se, n = M.steps.length;
-  const eyebrow = M.cook ? `${SLOTNAME[M.s]} · ${fmtDay(M.k)}` : `${se.key === 'A' ? 'Before the week' : 'After work'} · ${fmtDay(se.date)}`;
+  const eyebrow = M.cook ? `${SLOTNAME[M.s]} · ${fmtDay(M.k)}` : `${se.key === 'A' ? 'Before the week' : se.xs ? 'Extra batch' : 'After work'} · ${fmtDay(se.date)}`;
   const heading = M.cook ? `Cook ${SLOTNAME[M.s].toLowerCase()}` : `${sessName(se)} prep`;
   const foot = cur => cur ? `${ic('check')}${M.aLeft === 1 ? (M.laterG.length ? 'Done, that’s all for now' : 'Done, that’s everything') : 'Done, next step'}` : M.cook ? (M.o.done ? 'Close' : `${ic('check')}Tick off ${SLOTNAME[M.s].toLowerCase()} as eaten`) : 'Back to Prep';
   const cur = M.steps.find(s => !M.ps.done[s.id]);
@@ -7666,7 +7702,10 @@ function shopList(st, trip) {
 // which shop a meal's ingredients are bought in: two-shop weeks split the week; otherwise there's one (0)
 function mealTrip(st, k, s, o, sess) {
   const mode = weekMode(st); if (mode !== 'two') return 0;
-  return o.prepped ? (sessDays((sess || sessions(st, mode))[1], s).includes(k) ? 2 : 1) : (daysBetween(st, k) <= 2 ? 1 : 2);
+  if (!o.prepped) return daysBetween(st, k) <= 2 ? 1 : 2;
+  const all = sess || sessions(st, mode), se = all.find(x => sessDays(x, s).includes(k));
+  if (se && se.xs) return daysBetween(st, se.date) >= 3 ? 2 : 1; // an extra batch is shopped for on the trip before it's cooked
+  return sessDays(all[1], s).includes(k) ? 2 : 1;
 }
 const gotOf = (d, s) => (d && d.got && d.got[s] && d.got[s].r === d.sl[s] ? d.got[s].i : null);
 function shopTotals(st, trip) {
@@ -8066,7 +8105,7 @@ function renderSheet(fresh) {
   const root = $('sheet-root');
   if (!SH) { root.innerHTML = ''; return; }
   const old = root.querySelector('.sheet'), top = old && !fresh ? old.scrollTop : 0;
-  const html = ({ wgoal: shWGoal, ckitems: shCkItems, cupboard: shCupboard, recipe: shRecipe, pick: shPick, xadd: shAdd, custom: shCustom, target: shTarget, settings: shSettings, confirm: shConfirm, setwhen: shSetWhen, leftadd: shLeftAdd, pack: shPack, backup: shBackup, lift: shLift, trswap: shTrSwap, trset: shTrSet, tvpick: shTvPick, tvaddex: shTvAddEx, tradd: shTrAdd, have: shHave, addi: shAddI, pscan: shPScan, mkup: shMkup, fit: shFit, trre: shTrRe, weekmenu: shWeekMenu, night: shNight, mydrink: shMyDrink, swap: shSwap, idea: shIdea, fx: shFx, nlog: shNoseLog })[SH.type]();
+  const html = ({ wgoal: shWGoal, ckitems: shCkItems, cupboard: shCupboard, recipe: shRecipe, pick: shPick, xadd: shAdd, custom: shCustom, target: shTarget, settings: shSettings, confirm: shConfirm, setwhen: shSetWhen, leftadd: shLeftAdd, pack: shPack, backup: shBackup, lift: shLift, trswap: shTrSwap, trset: shTrSet, tvpick: shTvPick, tvaddex: shTvAddEx, tradd: shTrAdd, have: shHave, addi: shAddI, pscan: shPScan, mkup: shMkup, fit: shFit, trre: shTrRe, weekmenu: shWeekMenu, chg: shChg, night: shNight, mydrink: shMyDrink, swap: shSwap, idea: shIdea, fx: shFx, nlog: shNoseLog })[SH.type]();
   root.innerHTML = `<div class="scrim" data-scrim="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(SH.title || 'Details')}"><div class="grab"></div>${html}</div></div>`;
   if (!fresh) root.querySelector('.scrim').style.animation = 'none';
   const sh = root.querySelector('.sheet'); if (!fresh) sh.style.animation = 'none';
@@ -8732,10 +8771,82 @@ function shTarget() {
   <div class="chips" style="margin-top:10px">${[1600, 1800, 2000, 2200, 2500, 2800].map(x => `<button class="chip" data-a="tpreset" data-v="${x}">${fmtN(x)}</button>`).join('')}</div>
   <div class="btnrow" style="margin-top:14px"><button class="btn primary" data-a="tsave">Save</button>${d.t ? `<button class="btn ghost" data-a="treset">Back to ${fmtN(setAt(UI.day).target)}</button>` : ''}</div>`;
 }
+/* 3.35: Change a meal on some days. One meal, the days picked, and a recipe or the planner's choice. Breakfasts and
+   lunches are batch-cooked: unless the change takes over whole batches still to come, the days get one new batch,
+   cooked the evening before the first of them (or today). What was planned for them before is simply dropped */
+function chgDefault(st) {
+  const tk = todayKey(), days = weekDays(st).filter(k => k >= tk);
+  if (!days.length) return [];
+  const from = days.length > 1 && days[0] === tk && new Date().getHours() >= 12 ? days[1] : days[0];
+  return days.filter(k => k >= from);
+}
+function chgPlan(st, s, ks, rid) {
+  const tk = todayKey(), r = rid ? R[rid] : null;
+  const take = ks.filter(k => k >= tk).sort().filter(k => {
+    const d = peekD(k), v = d.sl[s], o = outOf(d);
+    if (d.done[s] || (v && v[0] === '@') || (d.pk && d.pk[s])) return false;
+    if (s === 'd' && o && o.dinner === 'out') return false;
+    if (s === 'p' && o && o.skipPud) return false;
+    return true;
+  });
+  const skip = ks.filter(k => !take.includes(k)).sort();
+  const batch = (s === 'b' || s === 'l') && (!r || r.prep) ? take.filter(k => s === 'b' || isBatchLunchDay(k)) : [];
+  let xd = null, inPlace = [];
+  if (batch.length) {
+    const hit = sessions(st, weekMode(st)).filter(se => sessDays(se, s).some(k => batch.includes(k)));
+    const whole = hit.every(se => se.date >= tk && Object.keys(peekPrep(st, se.key).done || {}).length === 0 && sessDays(se, s).every(k => batch.includes(k) || k < tk || peekD(k).done[s]));
+    if (whole) inPlace = hit; else { const a = addDays(batch[0], -1); xd = a > tk ? a : tk; }
+  }
+  return { take, skip, batch, xd, inPlace };
+}
+function chgApply(st, s, ks, rid) {
+  const P = chgPlan(st, s, ks, rid);
+  if (!P.take.length) return P;
+  if (P.xd) xsAdd(st, s, P.xd, P.batch);
+  if (rid) P.take.forEach(k => setSlot(k, s, rid));
+  else {
+    P.take.forEach(k => { setSlot(k, s, '@hold'); delete D(k).sl[s]; });
+    planSome(st, (k, s2) => s2 === s && P.take.includes(k));
+  }
+  save();
+  return P;
+}
+function shChg() {
+  SH.title = 'Change a meal';
+  const st = SH.st, s = SH.s, tk = todayKey(), r = SH.r ? R[SH.r] : null, P = chgPlan(st, s, SH.ks, SH.r), sl = SLOTNAME[s].toLowerCase();
+  const slots = ['b', 'l', 'd', 'p', 's'].map(x => `<button class="chip" data-a="chgs" data-v="${x}" aria-pressed="${s === x}">${SLOTNAME[x]}</button>`).join('');
+  const days = weekDays(st).map(k => `<button class="chip" data-a="chgk" data-v="${k}" aria-pressed="${SH.ks.includes(k)}" ${k < tk ? 'disabled' : ''}>${DOW[dayIndex(k)]} ${parse(k).getDate()}</button>`).join('');
+  const list = RL.filter(x => x.slots.includes(s) && !x.treat && !x.sw && ((s !== 'b' && s !== 'l') || x.prep))
+    .sort((a, b) => (!!S.nope[a.id] - !!S.nope[b.id]) || (!!S.favs[b.id] - !!S.favs[a.id]) || a.n.localeCompare(b.n));
+  const opts = `<option value="">Let the planner choose</option>${list.map(x => `<option value="${x.id}" ${SH.r === x.id ? 'selected' : ''}>${S.favs[x.id] ? '👍 ' : ''}${esc(x.n)}</option>`).join('')}`;
+  const notes = [];
+  if (!SH.ks.length) notes.push('Pick the days to change.');
+  else if (!P.take.length) notes.push(`Nothing to change on those days: the ${sl} is already eaten, logged by you, packed or skipped.`);
+  else {
+    notes.push(`Changes the ${sl} on ${dayList(P.take)}${r ? ` to ${esc(r.n)}` : ', with the planner choosing what fits the rest of the week'}.`);
+    if (P.xd) notes.push(`Cooked as one batch ${P.xd === tk ? 'today' : `on ${DOWL[dayIndex(P.xd)]}`}, for ${dayList(P.batch)}. The prep plan and shopping list drop what was planned for those days.`);
+    else if (P.inPlace.length) notes.push(`Cooked in the ${P.inPlace.map(se => DOWL[dayIndex(se.date)]).join(' and ')} batch${P.inPlace.length > 1 ? 'es' : ''}, as planned.`);
+    else if (s !== 's') notes.push('Cooked on the day.');
+    if (r && P.batch.length) {
+      const d0 = P.xd || (P.inPlace[0] && P.inPlace[0].date), st2 = P.batch.map(k => [k, storageFor(r, daysBetween(d0, k))]);
+      const fz = st2.filter(x => x[1] === 'freezer').map(x => x[0]), over = st2.filter(x => x[1] === 'over').map(x => x[0]);
+      if (over.length) notes.push(`<b>${esc(r.n)} keeps ${fridgeLife(r)} days and doesn't freeze, so ${dayList(over)} would be past it.</b>`);
+      else if (fz.length) notes.push(`${dayList(fz)} go${fz.length === 1 ? 'es' : ''} in the freezer.`);
+    }
+    if (P.skip.length) notes.push(`${dayList(P.skip)} stay${P.skip.length === 1 ? 's' : ''} as ${P.skip.length === 1 ? 'it is' : 'they are'}.`);
+  }
+  return `<div class="sheethead"><div><span class="eyebrow">${fmtRange(st)}</span><h2>Change a meal</h2></div>${closeBtn}</div>
+  <h4 class="eyebrow" style="margin:6px 0 0">Meal</h4><div class="chips">${slots}</div>
+  <h4 class="eyebrow" style="margin:12px 0 0">Days</h4><div class="chips">${days}</div>
+  <div class="field" style="margin-top:12px"><label for="chg-r">${SLOTNAME[s]}</label><select id="chg-r">${opts}</select></div>
+  ${r ? `<p class="small muted" style="margin:6px 0 0">${fmtN(r.k)} kcal · ${fmtN(r.p)}g protein · ${fmtPts(r.pts)} plant points a portion, before it's sized to your day</p>` : ''}
+  <div class="callout" style="margin-top:12px">${ic('info')}<div>${notes.map(x => `<p style="margin:0 0 4px">${x}</p>`).join('')}</div></div>
+  <div class="btnrow" style="margin-top:14px"><button class="btn primary" data-a="chgdo" ${P.take.length ? '' : 'disabled'}>Change ${P.take.length || ''} ${sl}${P.take.length === 1 ? '' : 'es'}</button></div>`;
+}
 function shWeekMenu() {
   SH.title = 'Week options';
   return `<div class="sheethead"><div><span class="eyebrow">${fmtRange(UI.week)}</span><h2>Week options</h2></div>${closeBtn}</div>
-  <div class="menu"><button class="btn" data-a="wizard">${ic('wand')}Set up week step by step</button><button class="btn" data-a="fill">${ic('leaf')}Fill empty slots</button><button class="btn" data-a="replan">${ic('edit')}Re-plan the whole week</button><button class="btn" data-a="tab" data-v="prep">${ic('prep')}Prep plan</button><button class="btn" data-a="tab" data-v="shop">${ic('shop')}Shopping list</button></div>`;
+  <div class="menu"><button class="btn" data-a="wizard">${ic('wand')}Set up week step by step</button><button class="btn" data-a="chgopen">${ic('swap')}Change a meal on some days</button><button class="btn" data-a="fill">${ic('leaf')}Fill empty slots</button><button class="btn" data-a="replan">${ic('edit')}Re-plan the whole week</button><button class="btn" data-a="tab" data-v="prep">${ic('prep')}Prep plan</button><button class="btn" data-a="tab" data-v="shop">${ic('shop')}Shopping list</button></div>`;
 }
 /* meal budgets in Settings add up to the calorie target. Change a meal and the ones you haven't changed make room
    (all the others, once you've changed them all); change Calories or the latte and the unchanged ones follow. */
@@ -8889,12 +9000,43 @@ const WZINFO = {
 function wzDefaultStart() { const cur = startOf(todayKey()); return weekCalc(cur).planned ? addDays(cur, 7) : cur; }
 function openWizard() {
   closeSheet();
-  WZ = { step: 0, dir: 1, start: wzDefaultStart(), mode: 'auto', wkb: S.set.weekendBatch, psn: !!S.set.prepSnacks, usual: S.set.usualDrink, out: {}, outFor: null, picks: { b: [], l: [], d: [], p: [], s: [] }, f: {}, fresh: true };
+  WZ = { step: 0, dir: 1, start: wzDefaultStart(), from: null, mode: 'auto', wkb: S.set.weekendBatch, psn: !!S.set.prepSnacks, usual: S.set.usualDrink, out: {}, outFor: null, picks: { b: [], l: [], d: [], p: [], s: [] }, f: {}, fresh: true };
   renderWZ(); syncHistory();
 }
 function closeWizard() { WZ = null; $('wz-root').innerHTML = ''; if (!PM) document.body.style.overflow = ''; syncHistory(); }
-const wzDinOut = () => Object.values(WZ.out || {}).filter(w => w.din).length;
-const wzMax = s => (s === 'b' || s === 'l') ? (WZ.mode === 'one' ? 1 : 2) : s === 'd' ? 7 - wzDinOut() : 7;
+/* 3.35: set up the week you're in and it re-plans from today or tomorrow; earlier days stay as they are, and
+   breakfasts and lunches whose batch day has passed get a new batch the evening before (or today) */
+const wzCur = () => WZ.start === startOf(todayKey());
+function wzFromOpts() {
+  if (!wzCur()) return [];
+  const tk = todayKey(), t1 = addDays(tk, 1);
+  return [[tk, 'Today'], ...(weekDays(WZ.start).includes(t1) ? [[t1, 'Tomorrow']] : [])];
+}
+function wzFrom() {
+  const o = wzFromOpts(); if (!o.length) return null;
+  if (WZ.from && o.some(x => x[0] === WZ.from)) return WZ.from;
+  return o.length > 1 && new Date().getHours() >= 12 ? o[1][0] : o[0][0];
+}
+const wzFromK = () => wzFrom() || WZ.start;
+const wzDays = () => weekDays(WZ.start).filter(k => k >= wzFromK());
+const wzXDate = F => { const a = addDays(F, -1), tk = todayKey(); return a > tk ? a : tk; };
+const wzDinOut = () => Object.entries(WZ.out || {}).filter(([k, w]) => k >= wzFromK() && w.din).length;
+const wzMax = s => (s === 'b' || s === 'l') ? (WZ.mode === 'one' || !wzSessions().mid ? 1 : 2) : s === 'd' ? wzDays().length - wzDinOut() : wzDays().length;
+// before a re-plan from F: earlier extra batches give up F on; batches cooked before the new batch day move their
+// days from F into it, unless prep has started on them (then they're cooked, and kept)
+function wzXs(st, F) {
+  const w = W(st), keep = new Set();
+  if (!F) { delete w.xs; return keep; }
+  if (w.xs) { w.xs.forEach(x => { x.days = x.days.filter(k => k < F); }); w.xs = w.xs.filter(x => x.days.length); if (!w.xs.length) delete w.xs; }
+  const xd = wzXDate(F), add = { b: [], l: [] };
+  sessions(st, weekMode(st)).forEach(se => {
+    if (se.date >= xd) return;
+    const started = Object.keys(peekPrep(st, se.key).done || {}).length > 0;
+    ['b', 'l'].forEach(s => sessDays(se, s).filter(k => k >= F).forEach(k => { if (started) keep.add(k + s); else add[s].push(k); }));
+  });
+  ['b', 'l'].forEach(s => { if (add[s].length) xsAdd(st, s, xd, add[s]); });
+  return keep;
+}
 function wzOutInit() {
   if (WZ.outFor === WZ.start) return;
   WZ.out = {}; WZ.noS = {}; WZ.noP = {}; WZ.outFor = WZ.start;
@@ -8907,7 +9049,7 @@ function wzOutInit() {
 }
 function wzNightK(k) { const w = WZ.out[k]; if (!w) return 0; const drinks = w.lvl === 'custom' && w.drinks ? w.drinks : { [WZ.usual]: (LEVELS.find(l => l[0] === w.lvl) || LEVELS[1])[2] }; return drinkK({ drinks }); }
 const wzTrimD = () => { WZ.picks.d = WZ.picks.d.slice(0, wzMax('d')); };
-function wzSessions() { const one = { key: 'A', date: addDays(WZ.start, -1) }, two = addDays(WZ.start, 3); return { pre: one.date, mid: two }; }
+function wzSessions() { const F = wzFrom(), two = addDays(WZ.start, 3); if (!F) return { pre: addDays(WZ.start, -1), mid: two }; const x = wzXDate(F); return { pre: x, mid: two > x ? two : null }; }
 function wzPool(s) {
   let list = RL.filter(r => r.slots.includes(s) && !r.treat && !r.sw && ((s !== 'b' && s !== 'l') || r.prep));
   if (s === 'd') list.sort((a, b) => (a.slots[0] === 'l') - (b.slots[0] === 'l'));
@@ -8918,11 +9060,11 @@ function wzPool(s) {
 function wzKeepNote(r, s) {
   const life = fridgeLife(r), base = r.rice ? 'Rice: fridge 1 day' : `Keeps ${life} day${life === 1 ? '' : 's'}`;
   const txt = `${base}${r.fz ? ' · freezes' : ' · no freezing'}`;
-  const days = weekDays(WZ.start), pre = addDays(WZ.start, -1);
-  const span = s === 'b' ? (WZ.mode === 'one' ? days : days.slice(0, 4)) : days.filter(isBatchLunchDayWZ).filter(k => WZ.mode === 'one' || daysBetween(WZ.start, k) <= 3);
+  const ses = wzSessions(), one = WZ.mode === 'one' || !ses.mid, days = wzDays().filter(k => one || daysBetween(WZ.start, k) <= 3), pre = ses.pre;
+  const span = s === 'b' ? days : days.filter(isBatchLunchDayWZ);
   const bad = span.some(k => storageFor(r, daysBetween(pre, k)) === 'over');
-  if (!bad) return `<span class="keep">${txt}</span>`;
-  return `<span class="keep bad">${txt}. ${WZ.mode === 'one' ? 'Won\'t last a full week from one session.' : `Tight for ${DOWL[dayIndex(days[0])]} to ${DOWL[dayIndex(days[3])]}.`}</span>`;
+  if (!bad || !days.length) return `<span class="keep">${txt}</span>`;
+  return `<span class="keep bad">${txt}. ${one ? (wzFrom() ? `Won't last to ${DOWL[dayIndex(days[days.length - 1])]} from one batch.` : 'Won\'t last a full week from one session.') : `Tight for ${DOWL[dayIndex(days[0])]} to ${DOWL[dayIndex(days[days.length - 1])]}.`}</span>`;
 }
 function isBatchLunchDayWZ(k) { return dayIndex(k) < 5 || WZ.wkb; }
 function wzCard(r, s) {
@@ -8942,32 +9084,33 @@ function wzSub(s) {
   const n = WZ.picks[s].length;
   if (s === 'b' || s === 'l') {
     const ses = wzSessions();
-    if (WZ.mode === 'one') return `One batch on ${DOWL[dayIndex(ses.pre)]}. ${n ? 'Picked.' : 'Swipe and tap one.'}`;
+    if (WZ.mode === 'one' || !ses.mid) return `One batch on ${DOWL[dayIndex(ses.pre)]}. ${n ? 'Picked.' : 'Swipe and tap one.'}`;
     const pre = DOWL[dayIndex(ses.pre)], mid = DOWL[dayIndex(ses.mid)];
     if (WZ.mode === 'two') return `Two batches, two recipes: the first pick is cooked ${pre}, the second ${mid}.${n === 1 ? ` With one pick, the planner chooses a different recipe for ${mid}.` : ''} ${n}/2 picked.`;
     return `First pick is cooked ${pre}. If the week needs a second batch on ${mid}, it's your second pick or a different recipe the planner chooses. ${n}/2 picked.`;
   }
-  if (s === 'd') { const oily = WZ.picks.d.filter(id => R[id].oily).length, mx = wzMax('d'); return `${n}/${mx} picked${mx < 7 ? ` (${7 - mx} out)` : ''} · ${oily} oily fish (aim ${setAt(WZ.start).oilyGoal})`; }
+  if (s === 'd') { const oily = WZ.picks.d.filter(id => R[id].oily).length, mx = wzMax('d'), nd = wzDays().length; return `${n}/${mx} picked${mx < nd ? ` (${nd - mx} out)` : ''} · ${oily} oily fish (aim ${setAt(WZ.start).oilyGoal})`; }
   return `${n} picked`;
 }
 function wzStep() {
   const step = WZSTEPS[WZ.step];
   if (step === 'when') {
-    const cur = startOf(todayKey()), tk = todayKey(), cands = [[cur, 'This week'], [addDays(cur, 7), 'Next week'], [tk, 'Today'], [addDays(tk, 1), 'Tomorrow']];
+    const cur = startOf(todayKey()), cands = [[cur, 'This week'], [addDays(cur, 7), 'Next week']];
     const seen = new Set(), chips = cands.filter(([k]) => !seen.has(k) && seen.add(k)).map(([k, l]) => `<button class="chip" data-a="wzdate" data-v="${k}" aria-pressed="${WZ.start === k}">${l} · ${fmtDay(k)}</button>`).join('');
     const ses = wzSessions(), opt = (v, b, dd) => `<button class="opt" role="radio" data-a="wzmode" data-v="${v}" aria-checked="${WZ.mode === v}"><span class="rd"></span><b>${b}</b><span class="d">${dd}</span></button>`;
     return `<div class="wz-head">${art({ type: 'calendar' }, 76)}<div><h2>Set up a week</h2><p>Pick a start date, then swipe through each meal.</p></div></div>
       <h4 class="eyebrow" style="margin:16px 0 0">Week starts</h4><div class="datechips">${chips}</div>
-      <div class="field"><label for="wz-date">Or choose a date</label><input id="wz-date" type="date" value="${WZ.start}"></div>
-      <p class="small muted" style="margin:8px 0 0">${fmtDay(WZ.start)} to ${fmtDay(addDays(WZ.start, 6))}. Prep is the day before, ${fmtDay(ses.pre)}.${dayIndex(WZ.start) !== S.set.weekStart ? ` Weeks will run ${DOWL[dayIndex(WZ.start)]} to ${DOWL[(dayIndex(WZ.start) + 6) % 7]} from now on; Settings can change that back.` : ''}</p>
+      ${(() => { const o = wzFromOpts(), F = wzFrom(); if (!o.length) return ''; return `<h4 class="eyebrow" style="margin:14px 0 0">Re-plan from</h4><div class="datechips">${o.map(([k, l]) => `<button class="chip" data-a="wzfrom" data-v="${k}" aria-pressed="${F === k}">${l} · ${fmtDay(k)}</button>`).join('')}</div>`; })()}
+      <div class="field"><label for="wz-date">Or start the week on another date</label><input id="wz-date" type="date" value="${WZ.start}"></div>
+      <p class="small muted" style="margin:8px 0 0">${wzFrom() ? `${fmtDay(wzFrom())} to ${fmtDay(addDays(WZ.start, 6))}. ${wzFrom() > WZ.start ? `${DOWL[dayIndex(WZ.start)]}${addDays(wzFrom(), -1) > WZ.start ? ` to ${DOWL[dayIndex(addDays(wzFrom(), -1))]}` : ''} stay${addDays(wzFrom(), -1) > WZ.start ? '' : 's'} as planned. ` : ''}New batches are cooked ${ses.pre === todayKey() ? 'today' : fmtDay(ses.pre)}; a batch you've started prepping stays.` : `${fmtDay(WZ.start)} to ${fmtDay(addDays(WZ.start, 6))}. Prep is the day before, ${fmtDay(ses.pre)}.`}${dayIndex(WZ.start) !== S.set.weekStart ? ` Weeks will run ${DOWL[dayIndex(WZ.start)]} to ${DOWL[(dayIndex(WZ.start) + 6) % 7]} from now on; Settings can change that back.` : ''}</p>
       <h4 class="eyebrow" style="margin:18px 0 0">Batch cooking</h4>
-      <div class="opts" role="radiogroup">${opt('auto', 'Decide for me', 'One session or two, depending on what keeps and freezes')}${opt('one', 'One big batch', `${DOWL[dayIndex(ses.pre)]} covers lunches and breakfasts`)}${opt('two', 'Two batches', `${DOWL[dayIndex(ses.pre)]}, then ${DOWL[dayIndex(ses.mid)]} after work`)}</div>
+      <div class="opts" role="radiogroup">${opt('auto', 'Decide for me', 'One session or two, depending on what keeps and freezes')}${opt('one', 'One big batch', `${DOWL[dayIndex(ses.pre)]} covers lunches and breakfasts`)}${ses.mid ? opt('two', 'Two batches', `${DOWL[dayIndex(ses.pre)]}, then ${DOWL[dayIndex(ses.mid)]} after work`) : ''}</div>
       <label class="check"><input type="checkbox" id="wz-wkb" data-a="wzwkb" ${WZ.wkb ? 'checked' : ''}> Batch the weekend lunches too</label>
       <label class="check"><input type="checkbox" id="wz-psn" data-a="wzpsn" ${WZ.psn ? 'checked' : ''}> Pack the workday snacks in the batch too</label>`;
   }
   if (step === 'out') {
     wzOutInit();
-    const days = weekDays(WZ.start), tot = days.reduce((a, k) => a + wzNightK(k), 0);
+    const days = wzDays(), tot = days.reduce((a, k) => a + wzNightK(k), 0);
     const rows = days.map(k => {
       const w = WZ.out[k];
       const extras = `<div class="chips wzsp"><button class="chip selc" data-a="wzns" data-v="${k}" aria-pressed="${!WZ.noS[k]}">${ic('check')}Snack</button><button class="chip selc" data-a="wznp" data-v="${k}" aria-pressed="${!WZ.noP[k]}">${ic('check')}Pudding</button></div>`;
@@ -8981,12 +9124,12 @@ function wzStep() {
       <p class="small muted">${tot ? `About ${fmtN(tot)} kcal of drinks. ${S.set.drinkMode === 'spread' ? `Spread over the week, that's ${fmtN(tot / 7)} kcal a day off food.` : 'Counted on each night.'}` : 'Leave these off for a quiet week.'}</p>`;
   }
   if (step === 'review') {
-    const days = weekDays(WZ.start), list = s => WZ.picks[s].map(id => `<li>${art(R[id], 34)}<span>${esc(R[id].n)}</span></li>`).join('');
+    const days = wzDays(), list = s => WZ.picks[s].map(id => `<li>${art(R[id], 34)}<span>${esc(R[id].n)}</span></li>`).join('');
     wzOutInit();
     const nd = WZ.picks.d.length + wzDinOut(), oily = WZ.picks.d.filter(id => R[id].oily).length, red = WZ.picks.d.filter(id => R[id].red).length;
     const checks = [];
     if (oily >= setAt(WZ.start).oilyGoal) checks.push(['good', `${oily} oily fish dinners`]);
-    else if (7 - nd >= setAt(WZ.start).oilyGoal - oily) checks.push(['', `${oily} oily fish picked; ${setAt(WZ.start).oilyGoal - oily} more will be added`]);
+    else if (days.length - nd >= setAt(WZ.start).oilyGoal - oily) checks.push(['', `${oily} oily fish picked; ${setAt(WZ.start).oilyGoal - oily} more will be added`]);
     else checks.push(['bad', `Only ${oily} oily fish dinner${oily === 1 ? '' : 's'} (aim ${setAt(WZ.start).oilyGoal})`]);
     if (red > setAt(WZ.start).redMax) checks.push(['bad', `${red} red meat dinners (limit ${setAt(WZ.start).redMax})`]);
     const noS = days.filter(k => WZ.noS[k]), noP = days.filter(k => WZ.noP[k]);
@@ -8994,12 +9137,12 @@ function wzStep() {
     if (noP.length) checks.push(['', `No pudding ${dayList(noP)}`]);
     if (noS.length + noP.length >= 3) checks.push(['', 'Fewer snacks and puddings means fewer chances for plants; the plan leans on your other meals']);
     const existing = days.some(k => SLOTS.some(s => peekD(k).sl[s]));
-    const sec = (s, label) => `<div class="rv"><h4>${label}</h4>${WZ.picks[s].length ? `<ul>${list(s)}</ul>` : '<span class="small muted">Chosen for you</span>'}${s !== 'b' && s !== 'l' && WZ.picks[s].length && WZ.picks[s].length < 7 ? `<span class="small muted">The other ${7 - WZ.picks[s].length} chosen for you</span>` : ''}</div>`;
-    const ses = wzSessions(), modeTxt = { auto: 'Decided from what keeps', one: `One batch, ${fmtDay(ses.pre)}`, two: `${fmtDay(ses.pre)} and ${fmtDay(ses.mid)}` }[WZ.mode];
-    return `<div class="wz-head">${art({ type: 'plate', main: 'green', cols: ['green', 'red', 'orange', 'yellow', 'purple'] }, 76)}<div><h2>Your week</h2><p>${fmtDay(days[0])} to ${fmtDay(days[6])} · ${modeTxt}</p></div></div>
+    const sec = (s, label) => `<div class="rv"><h4>${label}</h4>${WZ.picks[s].length ? `<ul>${list(s)}</ul>` : '<span class="small muted">Chosen for you</span>'}${s !== 'b' && s !== 'l' && WZ.picks[s].length && WZ.picks[s].length < days.length ? `<span class="small muted">The other ${days.length - WZ.picks[s].length} chosen for you</span>` : ''}</div>`;
+    const ses = wzSessions(), modeTxt = { auto: 'Decided from what keeps', one: `One batch, ${fmtDay(ses.pre)}`, two: ses.mid ? `${fmtDay(ses.pre)} and ${fmtDay(ses.mid)}` : `One batch, ${fmtDay(ses.pre)}` }[WZ.mode];
+    return `<div class="wz-head">${art({ type: 'plate', main: 'green', cols: ['green', 'red', 'orange', 'yellow', 'purple'] }, 76)}<div><h2>Your week</h2><p>${fmtDay(days[0])} to ${fmtDay(days[days.length - 1])} · ${modeTxt}</p></div></div>
       <div class="chips" style="margin:6px 0 10px">${checks.map(([c, t]) => `<span class="chip ${c}">${t}</span>`).join('')}</div>
-      <div class="review">${(() => { const ns = Object.keys(WZ.out).sort(); const tot = ns.reduce((a, k) => a + wzNightK(k), 0); return `<div class="rv"><h4>Nights out</h4>${ns.length ? `<ul>${ns.map(k => { const w = WZ.out[k]; return `<li>${art({ type: 'pint', main: 'yellow' }, 34)}<span>${fmtDay(k)} · ${w.lvl === 'custom' ? 'as saved' : LEVELS.find(l => l[0] === w.lvl)[1].toLowerCase()}${w.din ? ' · dinner out' : ''} · ${fmtN(wzNightK(k))} kcal</span></li>`; }).join('')}</ul><span class="small muted">${fmtN(tot)} kcal of drinks${S.set.drinkMode === 'spread' ? `, about ${fmtN(tot / 7)} a day off food` : ''}</span>` : '<span class="small muted">None</span>'}</div>`; })()}${sec('b', 'Breakfast')}${sec('l', 'Lunch')}${sec('d', 'Dinners')}${sec('p', 'Puddings')}${sec('s', 'Snacks')}</div>
-      ${existing ? '<p class="small muted">This replaces the current plan for these days. Anything ticked off or set by hand stays.</p>' : ''}`;
+      <div class="review">${(() => { const ns = Object.keys(WZ.out).filter(k => k >= wzFromK()).sort(); const tot = ns.reduce((a, k) => a + wzNightK(k), 0); return `<div class="rv"><h4>Nights out</h4>${ns.length ? `<ul>${ns.map(k => { const w = WZ.out[k]; return `<li>${art({ type: 'pint', main: 'yellow' }, 34)}<span>${fmtDay(k)} · ${w.lvl === 'custom' ? 'as saved' : LEVELS.find(l => l[0] === w.lvl)[1].toLowerCase()}${w.din ? ' · dinner out' : ''} · ${fmtN(wzNightK(k))} kcal</span></li>`; }).join('')}</ul><span class="small muted">${fmtN(tot)} kcal of drinks${S.set.drinkMode === 'spread' ? `, about ${fmtN(tot / 7)} a day off food` : ''}</span>` : '<span class="small muted">None</span>'}</div>`; })()}${sec('b', 'Breakfast')}${sec('l', 'Lunch')}${sec('d', 'Dinners')}${sec('p', 'Puddings')}${sec('s', 'Snacks')}</div>
+      ${existing ? `<p class="small muted">This replaces the current plan for these days. Anything ticked off or set by hand stays${wzFrom() && wzFrom() > WZ.start ? `, and so does everything before ${DOWL[dayIndex(wzFrom())]}` : ''}.</p>` : ''}`;
   }
   const info = WZINFO[step], list = wzPool(step), f = WZ.f[step] || '';
   return `<div class="wz-head">${art(info.art, 64)}<div><h2>${info.title}</h2><p id="wz-sub">${wzSub(step)}</p></div></div>
@@ -9037,10 +9180,10 @@ function wzPatch(s, justId) {
   $('wz-tray').innerHTML = wzTray(s); $('wz-sub').textContent = wzSub(s);
 }
 function wzBuild() {
-  const z = WZ, st = z.start;
+  const z = WZ, st = z.start, F = wzFrom(), from = F || st, live = weekDays(st).filter(k => k >= from);
   wzOutInit(); holdPast(st);
   setWeekStart(dayIndex(st)); S.set.weekendBatch = z.wkb; S.set.prepSnacks = z.psn; S.set.usualDrink = z.usual;
-  weekDays(st).forEach(k => {
+  live.forEach(k => {
     const d = D(k), w = z.out[k], prev = outOf(d);
     if (w) {
       const drinks = w.lvl === 'custom' && w.drinks ? w.drinks : { [z.usual]: (LEVELS.find(l => l[0] === w.lvl) || LEVELS[1])[2] };
@@ -9049,18 +9192,19 @@ function wzBuild() {
   });
   const w = W(st);
   w.mode = z.mode === 'auto' && (z.picks.b.length > 1 || z.picks.l.length > 1) ? 'two' : z.mode;
-  weekDays(st).forEach(k => { const d = D(k); SLOTS.forEach(s => { if (d.done[s] || (d.sl[s] === '@c' && !(d.cu[s] && d.cu[s].auto)) || (d.pk && d.pk[s] && d.pk[s].r === d.sl[s])) return; delete d.sl[s]; delete d.cu[s]; }); delete d.outPrev; delete d.reloc; });
-  weekDays(st).forEach(k => {
+  const keep = wzXs(st, F);
+  live.forEach(k => { const d = D(k); SLOTS.forEach(s => { if (keep.has(k + s) || d.done[s] || (d.sl[s] === '@c' && !(d.cu[s] && d.cu[s].auto)) || (d.pk && d.pk[s] && d.pk[s].r === d.sl[s])) return; delete d.sl[s]; delete d.cu[s]; }); delete d.outPrev; delete d.reloc; });
+  live.forEach(k => {
     const d = D(k);
     if (z.noS[k]) d.noS = 1; else delete d.noS;
     if (z.noP[k] && !z.out[k]) d.noP = 1; else delete d.noP; // a night out skips pudding its own way
   });
-  weekDays(st).forEach(k => { if (outOf(S.days[k])) applyOut(k); });
-  planWeek(st, false, z.picks);
+  live.forEach(k => { if (outOf(S.days[k])) applyOut(k); });
+  if (F) planSome(st, k => k >= F, z.picks); else planWeek(st, false, z.picks);
   UI.week = st; UI.day = weekDays(st).includes(todayKey()) ? todayKey() : st; UI.tab = 'week'; UI.anim = 'built'; UI.openDays = new Set([UI.day]);
   try { sessionStorage.setItem('tp.tab', 'week'); } catch (e) { /* ignore */ }
   closeWizard(); render(); window.scrollTo(0, 0);
-  toast(`Week of ${fmtDay(st)} is ready · ${fmtPts(weekCalc(st).ptsPlan)} plant points`);
+  toast(F && F > st ? `Re-planned from ${DOWL[dayIndex(F)]} · ${fmtPts(weekCalc(st).ptsPlan)} plant points this week` : `Week of ${fmtDay(st)} is ready · ${fmtPts(weekCalc(st).ptsPlan)} plant points`);
 }
 
 
@@ -9129,7 +9273,7 @@ function setWeekStart(ws) {
   const mergeSwaps = (t, sw) => { if (!sw) return; t.swaps = t.swaps || {}; Object.entries(sw).forEach(([rid, m]) => { t.swaps[rid] = Object.assign({}, m, t.swaps[rid] || {}); }); };
   Object.entries(old).forEach(([K, w]) => {
     if (!w) return;
-    if (startOf(K) === K) { const t = nw[K] || (nw[K] = {}); Object.keys(w).forEach(f => { if (f !== 'swaps') t[f] = w[f]; }); mergeSwaps(t, w.swaps); return; }
+    if (startOf(K) === K) { const t = nw[K] || (nw[K] = {}); Object.keys(w).forEach(f => { if (f !== 'swaps' && f !== 'xs' && f !== 'xn') t[f] = w[f]; }); mergeSwaps(t, w.swaps); return; }
     weekDays(K).forEach(day => { const K2 = startOf(day); mergeSwaps(nw[K2] || (nw[K2] = { mode: 'auto', shop: {} }), w.swaps); });
   });
   S.weeks = nw;
@@ -9339,6 +9483,14 @@ const ACT = {
   fill() { closeSheet(); const st = UI.tab === 'today' ? startOf(UI.day) : UI.week; planWeek(st, false); UI.anim = 'built'; toast('Week planned'); render(); },
   replan() { const st = UI.week; ask('Re-plan this week?', 'Every meal you haven\'t ticked off or set yourself will be replaced with a fresh plan.', 'Re-plan', () => { planWeek(st, true); UI.anim = 'built'; toast('New plan ready'); }); },
   weekmenu() { openSheet({ type: 'weekmenu' }); },
+  chgopen() { const st = UI.week; openSheet({ type: 'chg', st, s: 'l', ks: chgDefault(st), r: '' }); },
+  chgs(d) { SH.s = d.v; SH.r = ''; renderSheet(); },
+  chgk(d) { const i = SH.ks.indexOf(d.v); if (i >= 0) SH.ks.splice(i, 1); else SH.ks.push(d.v); SH.ks.sort(); renderSheet(); },
+  chgdo() {
+    const st = SH.st, s = SH.s, P = chgApply(st, s, SH.ks.slice(), SH.r);
+    closeSheet(); render();
+    if (P.take.length) toast(`${SLOTNAME[s]} changed for ${dayList(P.take)}${P.xd ? ` · new batch ${P.xd === todayKey() ? 'today' : DOWL[dayIndex(P.xd)]}` : ''}`);
+  },
   mode(d) { const w = W(UI.week); w.mode = d.v; delete w.lock; save(); render(); },
   trip(d) { UI.trip = +d.v; render(); },
   leftadj(d) { const st = UI.week, ci = carryInfo(st), cur = ci.g[d.i] || 0; setLeft(st, d.i, cur + leftStep(d.i) * (+d.v), ci.until[d.i]); },
@@ -9689,7 +9841,8 @@ const ACT = {
   // wizard
   wizard() { openWizard(); },
   wzclose() { closeWizard(); },
-  wzdate(d) { WZ.start = d.v; renderWZ(); },
+  wzdate(d) { WZ.start = d.v; WZ.from = null; ['b', 'l'].forEach(s => { WZ.picks[s] = WZ.picks[s].slice(0, wzMax(s)); }); renderWZ(); },
+  wzfrom(d) { WZ.from = d.v; ['b', 'l'].forEach(s => { WZ.picks[s] = WZ.picks[s].slice(0, wzMax(s)); }); renderWZ(); },
   wzmode(d) { WZ.mode = d.v; ['b', 'l'].forEach(s => { WZ.picks[s] = WZ.picks[s].slice(0, wzMax(s)); }); renderWZ(); },
   wzwkb(d, el) { WZ.wkb = el.checked; },
   wzpsn(d, el) { WZ.psn = el.checked; },
@@ -10097,7 +10250,8 @@ document.addEventListener('change', e => {
   const pg = e.target.dataset && e.target.dataset.pg;
   if (pg && ING[pg]) { const v = +e.target.value, t = e.target.dataset; if (v > 0 && v < 20000) { pgSet(t.st, t.key, t.s, t.r, pg, v); save(); render(); toast(`${shortN(pg)}: ${fmtN(v)}${ING[pg].ml ? 'ml' : 'g'} for the batch${UI.pkKeep === false ? ', portions kept the same' : ', calories kept'}`); } return; }
   if (e.target.id === 'ck-w' && e.target.value !== '' && +e.target.value === 0) ACT.ckwna({ v: '1' });
-  if (e.target.id === 'wz-date' && WZ && e.target.value) { WZ.start = e.target.value; renderWZ(); }
+  if (e.target.id === 'wz-date' && WZ && e.target.value) { WZ.start = e.target.value; WZ.from = null; ['b', 'l'].forEach(s => { WZ.picks[s] = WZ.picks[s].slice(0, wzMax(s)); }); renderWZ(); }
+  if (e.target.id === 'chg-r' && SH && SH.type === 'chg') { SH.r = e.target.value; renderSheet(); }
   if (e.target.id === 'ck-date' && e.target.value) { const v = e.target.value > todayKey() ? todayKey() : e.target.value; UI.ckDate = v; UI.ckEdit = !ckSaved(v); UI.ckWaist = false; ckReset(); render(); }
   if (e.target.id === 'wz-usual' && WZ) { WZ.usual = e.target.value; renderWZ(); }
   if (e.target.id === 'pf-add' && SH && SH.type === 'pick' && e.target.value) { SH.pf = [...new Set([...(SH.pf || []), e.target.value])]; renderSheet(); }
