@@ -1,4 +1,4 @@
-THIRTY PLANTS 3.35.2: putting it on your Android phone
+THIRTY PLANTS 3.36.0: putting it on your Android phone
 
 The app has to be opened from a web address (not as a file) for Chrome to install it.
 Free route with GitHub Pages:
@@ -97,3 +97,10 @@ Prep fixes (3.35.2): ingredient boxes can be ticked off all the way through a pr
 first step was ticked); before prep starts a tick still means "got it in". Typing 0 for an ingredient, or pressing −
 at its smallest amount, leaves it out of the batch; it shows under the list with Put back.
 
+Fixes and polish (3.36): a training session counts for what was done. At 75% or more with the main lift in it counts
+as a whole session; less counts as its share; a session with nothing ticked doesn't count. Closing the day now runs
+through any check-in bits not done yet (weight, sleep, yesterday's drinks and cardio, checks, nose) before the points.
+Extras and added meals have a Move button to put them on another day, and added meals in a slot can be skipped.
+Each exercise can have its own kit (Vitruvian, dumbbells or bodyweight), in a planned session or one under way.
+Trends tabs are Week, 4 weeks, 12 months and All, with the dates and comparison spelled out and each row as three
+numbers. The morning aims are plum, as is the splash screen; the check-in on Today stands out more.

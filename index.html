@@ -1054,6 +1054,14 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .trlist .trrow { border: 0; border-radius: 0; background: none; }
 .trlist > * + * { border-top: 1px solid var(--line); }
 .trhead { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 12px 12px 11px 14px; }
+.trtop.nv { grid-template-columns: 10px minmax(0, 1fr) 18px; }
+.trnums { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 2px 0 0 20px; }
+.trnums > span { display: grid; gap: 1px; min-width: 0; }
+.trnums small { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trnums b { font-variant-numeric: tabular-nums; font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.trnums .n b { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; }
+.trwnote { margin: 8px 2px 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.trwnote b { color: var(--ink); }
 .trtop { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 18px; gap: 10px; align-items: center; }
 .trtop .trv b { font-family: var(--f-display); font-size: 24px; font-weight: 800; line-height: 1; }
 .trtop .trv small { display: block; white-space: normal; max-width: 128px; margin-left: auto; line-height: 1.25; }
@@ -1227,6 +1235,11 @@ details.more.trpw:first-child > summary { border-top: 0; }
 .tvex { border-left: 5px solid var(--leaf); }
 .tvex.skip { border-left-color: var(--line); }
 .tvex.skip .btn { margin-top: 8px; }
+.tvexkit { margin: 6px 0 2px; }
+.tvexkit button { font-size: 12px; padding: 4px 6px; }
+.tvkx { font: inherit; font-size: 11px; font-weight: 700; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 3px 8px; min-height: 28px; }
+.tvkx.own { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.tvkxn { margin: 4px 0 0 60px; font-size: 12px; }
 .tvex-top { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
 .tvname { flex: 1; min-width: 0; font-family: var(--f-display); font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: .02em; border: 0; border-bottom: 1.5px dashed var(--line); border-radius: 0; background: transparent; color: var(--ink); padding: 2px 0; text-overflow: ellipsis; }
 .tvname1 { font-family: var(--f-display); font-weight: 800; font-size: 20px; text-transform: uppercase; }
@@ -2044,6 +2057,21 @@ button.samt.tap svg { width: 13px; height: 13px; margin-right: 3px; vertical-ali
 /* the full-screen cards */
 .gmov { position: fixed; inset: 0; z-index: 60; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; }
 .gmsheet { position: relative; width: 100%; max-width: 560px; max-height: calc(100% - 24px); overflow: auto; background: var(--bg); border-radius: 24px 24px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: var(--shadow); }
+.gmov.gmplum { --plum: #5E1A37; align-items: stretch; background: var(--plum); }
+.gmov.gmplum .gmsheet { max-height: none; height: 100%; border-radius: 0; background: var(--plum); color: #FBF6EA; box-shadow: none; padding-top: calc(28px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; }
+.gmov.gmplum .gmbig { margin-top: auto; }
+.gmov.gmplum .eyebrow { color: #E9C6D4; }
+.gmov.gmplum .gmh { color: #FBF6EA; }
+.gmov.gmplum .gmlead, .gmov.gmplum .gmyest, .gmov.gmplum .gmfoot, .gmov.gmplum .gmfoot .small { color: #F0DCE4; }
+.gmov.gmplum .gmyest svg { color: #CDE8BF; }
+.gmov.gmplum .gmyest.bad svg { color: #F6B8A8; }
+.gmov.gmplum .gmlv { background: #F6E7C2; color: #5E1A37; }
+.gmov.gmplum .gmlv svg { color: #B7791F; }
+.gmov.gmplum .gmlist { border: 0; color: var(--ink); }
+.gmov.gmplum .gmfoot svg { color: #F6C77E; }
+.gmov.gmplum .btn.primary { background: #FBF6EA; border-color: #FBF6EA; color: #5E1A37; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gmov.gmplum { --plum: #3D1124; } }
+:root[data-theme="dark"] .gmov.gmplum { --plum: #3D1124; }
 .gmov.gmres { align-items: stretch; background: var(--bg); }
 .gmov.gmres .gmsheet { max-height: none; height: 100%; border-radius: 0; text-align: center; padding-top: calc(28px + env(safe-area-inset-top, 0px)); background: linear-gradient(var(--gmbg, var(--bg)), var(--bg) 46%); box-shadow: none; }
 .gmov.gmres.t-great { --gmbg: color-mix(in srgb, var(--gold) 16%, var(--bg)); }
@@ -2085,6 +2113,24 @@ button.samt.tap svg { width: 13px; height: 13px; margin-right: 3px; vertical-ali
 .gmbar i { display: block; height: 100%; border-radius: 6px; background: var(--gold); }
 .gmbar.sm { height: 6px; margin: 5px 0 0; display: block; }
 .gmbar.sm i { background: var(--warn); }
+.gmgap { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 0 10px; text-align: left; }
+.gmgaph { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gmgaph b { font-size: 16px; }
+.gmgap p { margin: 2px 0 10px; }
+.gmgap .btnrow { margin: 0; }
+.gmgapin { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.gmgapin input { width: 90px; min-height: 44px; font-size: 17px; }
+.gmnose { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.gmnose .btn { display: grid; gap: 1px; padding: 8px 2px; min-height: 52px; font-weight: 800; }
+.gmnose small { font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.1; }
+.mvwk { margin: 0 0 12px; }
+.mvdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.mvday { position: relative; display: grid; justify-items: center; gap: 1px; padding: 6px 0; min-height: 52px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; }
+.mvday span { font-size: 11px; font-weight: 700; color: var(--muted); }
+.mvday b { font-size: 16px; }
+.mvday.today { border-color: var(--accent); }
+.mvday[disabled] { opacity: .45; }
+.mvday i { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
 .gmnews { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--gold-soft); border-radius: 16px; padding: 10px 12px; margin: 0 0 12px; }
 .gmnews span { display: grid; gap: 1px; }
 .gmnews .eyebrow { color: var(--gold-ink); }
@@ -2241,6 +2287,18 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 .hbtn.hlog svg { stroke-width: 2.6; }
 /* Today: section title, check-in, training and tonight */
 .secttl { margin: 22px 2px 8px; font-family: var(--f-display); font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: .03em; }
+.ckbox { background: var(--accent-soft); border: 2px solid var(--accent); border-radius: 16px; padding: 14px; margin: 10px 0 0; }
+.ckbh { display: flex; gap: 10px; align-items: center; }
+.ckbi { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+.ckbi svg { width: 20px; height: 20px; }
+.ckbh b { display: block; font-size: 17px; color: var(--accent); }
+.ckbh small { color: var(--muted); font-size: 12.5px; }
+.ckgo { width: 100%; margin-top: 12px; min-height: 44px; font-size: 15px; }
+.ckdone { width: 100%; display: flex; gap: 8px; align-items: center; text-align: left; border: 0; border-radius: 12px; padding: 9px 12px; margin: 10px 0 0; background: var(--leaf-soft); color: var(--ink); font: inherit; font-size: 13px; }
+.ckdone svg { width: 16px; height: 16px; color: var(--leaf); flex: none; }
+.ckdone span { flex: 1; min-width: 0; }
+.ckdone b { color: var(--leaf); }
+.ckdone em { font-style: normal; font-weight: 700; color: var(--accent); font-size: 13px; }
 .ckday { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; margin: 10px 0 0; color: var(--ink); }
 .ckday > svg { width: 24px; height: 24px; color: var(--accent); flex: none; }
 .ckday.done > svg { color: var(--leaf); }
@@ -2292,7 +2350,7 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 <div id="fx" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.TP_VERSION = '3.35.2';</script>
+<script>window.TP_VERSION = '3.36.0';</script>
 <script>
 /* Thirty Plants: ingredient, plant and recipe data.
    Nutrition is per 100g (dry weight for pasta, rice and grains; drained weight for tinned pulses).
@@ -5563,7 +5621,7 @@ function ingRows(list, totLabel, chk, I = ING, era = null, extra = '', rid) {
 
 /* ───────────── icons ───────────── */
 const P = {
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', left: '<path d="M15 5l-7 7 7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
+  move: '<path d="M4 12h11M11 7l5 5-5 5"/><path d="M20 5v14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', left: '<path d="M15 5l-7 7 7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
   gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
   flame: '<path d="M12 3c.6 3.2 4.5 5.2 4.5 9.6a4.5 4.5 0 0 1-9 .4c0-2.1 1.1-3.4 2.3-4.4-.1 1.7.6 2.8 1.6 3.3.1-3.3-.1-6.1.6-8.9z"/>',
@@ -5822,7 +5880,7 @@ function vToday() {
     else { const bn = batchName(k, s, o.r) || (o.r.shop ? 'Shop' : ''); rows.push(mealRow({ tick: s, on: o.done, done: o.done, slot: `${SLOTNAME[s]}${bn ? ` <span class="tape">${bn}</span>` : ''}`, nm: esc(o.r.n), kc: `${fmtN(o.k)}<small>kcal</small>`, art: art(o.r, 42), open: `data-a="open" data-r="${o.r.id}" data-k="${k}" data-s="${s}"`, have: haveChip(k, s, o) })); }
   }
   if (c.night) rows.push(mealRow({ tick: 'out', on: !!c.night.done, done: !!c.night.done, slot: `Night out${c.night.note ? ` · ${esc(c.night.note)}` : ''}`, nm: esc(drinkSummary(c.night)), kc: `${fmtN(c.dK)}<small>kcal</small>`, art: nightArt(c.night, 42), open: `data-a="night" data-k="${k}"` }));
-  const extras = d.x.map((x, i) => `<div class="xrow"><button class="nm" data-a="xedit" data-i="${i}">${esc(x.n)}<span class="mt">${fmtN(x.k)} kcal${+x.g > 0 ? ` · ${fmtN(x.g)}${x.u === 'ml' ? 'ml' : 'g'}` : ''}${x.its && x.its.length > 1 ? ` · ${x.its.length} items` : ''} · ${fmtN(x.p || 0)}g protein${(x.pl || []).length ? ` · ${x.pl.length} plant${x.pl.length > 1 ? 's' : ''}` : ''}${x.fe ? ' · fermented' : ''}${mfTags(x)}</span></button><button class="iconbtn" data-a="xcopy" data-i="${i}" aria-label="Have another ${esc(x.n)}">${ic('copy')}</button><button class="iconbtn" data-a="xedit" data-i="${i}" aria-label="Edit ${esc(x.n)}">${ic('edit')}</button><button class="iconbtn" data-a="xdel" data-i="${i}" aria-label="Remove ${esc(x.n)}">${ic('trash')}</button></div>`).join('');
+  const extras = d.x.map((x, i) => `<div class="xrow"><button class="nm" data-a="xedit" data-i="${i}">${esc(x.n)}<span class="mt">${fmtN(x.k)} kcal${+x.g > 0 ? ` · ${fmtN(x.g)}${x.u === 'ml' ? 'ml' : 'g'}` : ''}${x.its && x.its.length > 1 ? ` · ${x.its.length} items` : ''} · ${fmtN(x.p || 0)}g protein${(x.pl || []).length ? ` · ${x.pl.length} plant${x.pl.length > 1 ? 's' : ''}` : ''}${x.fe ? ' · fermented' : ''}${mfTags(x)}</span></button><button class="iconbtn" data-a="xcopy" data-i="${i}" aria-label="Have another ${esc(x.n)}">${ic('copy')}</button><button class="iconbtn" data-a="xmove" data-i="${i}" aria-label="Move ${esc(x.n)} to another day">${ic('move')}</button><button class="iconbtn" data-a="xedit" data-i="${i}" aria-label="Edit ${esc(x.n)}">${ic('edit')}</button><button class="iconbtn" data-a="xdel" data-i="${i}" aria-label="Remove ${esc(x.n)}">${ic('trash')}</button></div>`).join('');
   const g = set.plantGoal;
   const tiles = `<div class="tiles"><button class="tile ${wc.ptsEat >= g ? 'good' : ''}" data-a="tab" data-v="week"><span class="v">${fmtPts(wc.ptsEat)}<small>/${g}</small></span><span class="l">Plants eaten</span></button>
     <button class="tile ${wc.oilyE >= set.oilyGoal ? 'good' : ''}" data-a="tab" data-v="week"><span class="v">${wc.oilyE}<small>/${set.oilyGoal}</small></span><span class="l">Oily fish</span></button>
@@ -5832,9 +5890,14 @@ function vToday() {
 }
 /* 3.33: the morning check-in, from Today: done, or a nudge to do it */
 function ckToday(tk) {
-  const w = WT(), c = S.ck[tk] || {}, done = ckSaved(tk);
-  const bits = [w.log[tk] ? fmtW(w.log[tk]) : '', c.sl ? `slept ${fmtH(c.sl)}` : ''].filter(Boolean).join(' · ');
-  return `<button class="ckday ${done ? 'done' : ''}" data-a="appmode" data-v="weight">${ic(done ? 'check' : 'ckin')}<span class="t"><b>${done ? 'Check-in done' : 'Morning check-in'}</b><small>${done ? bits || 'Saved' : 'Weight, sleep, yesterday and your nose'}</small></span><span class="go">${done ? 'Edit' : 'Start'}${ic('chev')}</span></button>`;
+  const w = WT(), c = S.ck[tk] || {}, done = ckSaved(tk), n = S.nose && S.nose[tk] && !S.nose[tk].imp ? S.nose[tk] : null;
+  if (done) {
+    const at = c.at ? new Date(c.at) : null;
+    const bits = [w.log[tk] ? fmtW(w.log[tk]) : '', c.sl ? `${fmtH(c.sl)} sleep` : '', n && n.r ? `nose ${n.r}/5` : ''].filter(Boolean).join(' · ');
+    return `<button class="ckdone" data-a="appmode" data-v="weight" aria-label="Checked in. Edit">${ic('check')}<span><b>Checked in${at ? ` ${pad(at.getHours())}:${pad(at.getMinutes())}` : ''}</b>${bits ? ` · ${esc(bits)}` : ''}</span><em>Edit</em></button>`;
+  }
+  const things = ['weight', 'sleep', 'yesterday', 'nose'].length;
+  return `<section class="ckbox"><div class="ckbh"><span class="ckbi" aria-hidden="true">${ic('ckin')}</span><span><b>Check in</b><small>${things} things · about a minute</small></span></div><button class="btn primary ckgo" data-a="appmode" data-v="weight">Start check-in</button></section>`;
 }
 // 3.33: on Today, the day's training and tonight, each a tap from its own page
 function todayRows(k, c) {
@@ -5842,7 +5905,7 @@ function todayRows(k, c) {
   try {
     const st = startOf(k), r = trPlan(st).rows.find(x => x.k === k && (x.sess || x.log));
     if (r) {
-      const l = r.log, inf = trSesInfo(l ? l.sess : r.sess, trPhase(), trDose(st), l, l ? l.kit : undefined), fin = l && l.fin;
+      const l = r.log, inf = trSesInfo(l ? l.sess : r.sess, trPhase(), trDose(st), l, l ? l.kit : undefined), fin = l && l.fin && sesFull(l);
       rows.push(`<button class="trow" data-a="sec" data-v="train">${ic('lift')}<span class="t"><small>${k === todayKey() ? 'Training today' : 'Training'}</small><b>${esc(inf.n)}${fin ? ' · done' : ''}</b><span>${inf.nEx} exercises${inf.mins ? ` · about ${inf.mins} min` : ''}</span></span><span class="go">${fin ? ic('check') : l ? 'Carry on' : 'Open'}</span></button>`);
     }
   } catch (e) { /* no training planned */ }
@@ -6389,7 +6452,7 @@ function trNow(m) {
   if (m.id === 'colours') { const v = weekColours(cur); return v === null ? null : { v, txt: String(v), lab: `of ${set.colourGoal}, this week` }; }
   if (['fish', 'ferm', 'red'].includes(m.id)) { const r = aggWin(m, 'wk'); if (!r) return null; const v = Math.round(r.v); return { v, txt: m.id === 'ferm' ? `${v} of 7` : String(v), lab: m.id === 'ferm' ? 'days this week' : 'this week' }; }
   if (m.grp === 'Food') { const r = aggWin(m, 'wk'); return r ? { v: r.v, txt: m.fmt(r.v), lab: 'a day, this week' } : null; }
-  if (m.id === 'lift') { const x = liftWeek(); return x.planned || x.done ? { v: x.done, goal: x.planned || m.goal, txt: x.planned ? `${x.done} of ${x.planned}` : `${x.done}`, lab: x.planned ? 'sessions this week' : `session${x.done === 1 ? '' : 's'} this week` } : null; }
+  if (m.id === 'lift') { const x = liftWeek(); return x.planned || x.done ? { v: x.done, goal: x.planned || m.goal, txt: x.planned ? `${fmtQtr(x.done)} of ${x.planned}` : `${fmtQtr(x.done)}`, lab: x.planned ? 'sessions this week, by what was done' : `session${x.done === 1 ? '' : 's'} this week` } : null; }
   if (m.id === 'alcohol' || m.id === 'run') { const r = aggWin(m, '4w'); return r ? { v: r.v, txt: m.fmt(r.v), lab: `${m.id === 'alcohol' ? 'units ' : ''}a week, last 4 weeks` } : null; }
   if (m.id === 'sleep') { const a = sleepAvg(tk); return a ? { v: a.v, txt: `${(Math.round(a.v * 10) / 10).toFixed(1)} h`, lab: `a night, last ${a.n}` } : null; }
   if (m.h) { const c = ckStats(m.h, tk); return c.logged ? { v: c.yes / c.logged * 100, txt: `${c.yes} of ${c.logged}`, lab: 'last days logged' } : null; }
@@ -6618,9 +6681,23 @@ function alcDetail(m, ser, rows, short, f) {
     <p class="small muted" style="margin:0">Goal: ${esc(m.goalTxt)}. ${src}</p></div>`;
 }
 /* other time frames: every figure becomes that period's average, judged against the same goals */
-const TWINS = [['wk', 'This week'], ['4w', 'Last month'], ['12m', 'Last year'], ['all', 'All time']];
-const TWL = { '4w': 'last month', '12m': 'last year', all: 'all time' };
-const TBASE = { '4w': '12m', '12m': 'all' }; // what the diamond compares against in each time frame
+const TWINS = [['wk', 'Week'], ['4w', '4 weeks'], ['12m', '12 months'], ['all', 'All']];
+const TWL = { '4w': 'last 4 weeks', '12m': 'last 12 months', all: 'all time' };
+const TNOW = { wk: 'This week', '4w': 'Last 4 weeks', '12m': 'Last 12 months', all: 'All time' };
+const TUSU = { wk: 'Usual', '4w': 'Usual', '12m': 'All-time' };
+// the line under the tabs: which days, and what they're held up against
+function trWinNote(win) {
+  const tk = todayKey(), wd = k => parse(k).toLocaleDateString('en-GB', { weekday: 'short' }), yr = k => (k.slice(0, 4) !== tk.slice(0, 4) ? ` ${k.slice(0, 4)}` : '');
+  if (win === 'wk') { const a = startOf(tk), b = addDays(a, 6); return `<b>${wd(a)} ${shortD(a)} – ${wd(b)} ${shortD(b)}</b> · food is this week's plan, the rest is logged so far.<br>Usual is your average over the last 12 months.`; }
+  if (win === '4w') { const a = addDays(tk, -27); return `<b>${wd(a)} ${shortD(a)} – today</b> · averages over the 4 weeks.<br>Usual is your average over the last 12 months.`; }
+  if (win === '12m') { const a = addDays(tk, -364); return `<b>${shortD(a)}${yr(a)} – today</b> · averages over the 12 months.<br>Compared with your all-time average.`; }
+  return `<b>Everything logged</b> · each row from its own first entry.<br>No comparison: this is the whole record.`;
+}
+function trNums(m, now, usual, win) {
+  const g = trGoal(m).replace(/^goal /, ''), cell = (l, v, c) => `<span class="${c || ''}"><small>${l}</small><b>${v}</b></span>`;
+  return `<span class="trnums">${cell(TNOW[win], now ? esc(now.txt) : '–', 'n')}${TUSU[win] && !m.line ? cell(TUSU[win], usual !== null && usual !== undefined ? esc(m.fmt(usual)) : '–') : ''}${cell('Goal', esc(g))}</span>`;
+}
+const TBASE = { '4w': '12m', '12m': 'all' }; // what each time frame is compared against
 function trJudge(m, v) {
   const g = m.goal;
   if (v === null || v === undefined) return 'none';
@@ -6690,7 +6767,7 @@ function trWinPhrase(x, win) {
 }
 function trWinStory(rows, win) {
   rows = rows.filter(x => !x.m.info);
-  const lead = { '4w': 'Over the last month', '12m': 'Over the past year', all: 'Since your records began' }[win];
+  const lead = { '4w': 'Over the last 4 weeks', '12m': 'Over the last 12 months', all: 'Since your records began' }[win];
   const parts = rows.filter(x => x.part && x.st !== 'none' && x.m.id !== 'waist' && x.m.id !== 'weight');
   const of = s => rows.filter(x => x.st === s && !(x.m.id === 'waist') && !parts.includes(x)), ok = of('ok'), mid = of('mid'), off = of('off'), none = of('none');
   const out = [], ph = xs => xs.map(x => trWinPhrase(x, win)).filter(Boolean);
@@ -6709,7 +6786,7 @@ function trWinStory(rows, win) {
     const ds = Object.keys(byDate).sort(), nm = d => joinAnd(byDate[d].map(x => trName(x.m)));
     const one = parts.length === 1 && !/s$/i.test(trName(parts[0].m)), bad = parts.filter(x => x.st !== 'ok').map(x => trWinPhrase(x, win)).filter(Boolean);
     const segs = ds.map((d, i) => i ? `${nm(d)} to ${shortD(d)}` : `${capFirst(nm(d))} only go${one ? 'es' : ''} back to ${shortD(d)}`), back = segs.length < 2 ? segs[0] : `${segs.slice(0, -1).join('; ')}, and ${segs[segs.length - 1]}`;
-    out.push(`${back}, so ${one ? "it's" : "they're"} too new to say much about ${{ '4w': 'the month', '12m': 'the year', all: 'the long run' }[win]}${bad.length ? `; so far ${story(bad)}` : ', though so far so good'}.`);
+    out.push(`${back}, so ${one ? "it's" : "they're"} too new to say much about ${{ '4w': 'the 4 weeks', '12m': 'the 12 months', all: 'the long run' }[win]}${bad.length ? `; so far ${story(bad)}` : ', though so far so good'}.`);
   }
   if (none.length) out.push(`Not enough logged to judge ${joinAnd(none.map(x => trName(x.m))).replace(/ and ([^ ]+( [A-Za-z]+)?)$/, ' or $1')}.`);
   return out;
@@ -6765,18 +6842,17 @@ function vTrends() {
   const chips = st => rows.filter(x => x.st === st && !x.info).map(x => `<button class="tchip t-${st}" data-a="tjump" data-v="${esc(x.m.id)}">${esc(x.m.n)}</button>`).join('');
   const nOk = rows.filter(x => x.st === 'ok' && !x.info).length, long = win === 'wk' ? trLongStory(L) : '';
   const offC = chips('off'), midC = chips('mid');
-  const summary = `<section class="wsum trsum"><div class="eyebrow">${{ wk: 'Where things stand', '4w': 'The last month', '12m': 'The past year', all: 'All time' }[win]}</div>
+  const summary = `<section class="wsum trsum"><div class="eyebrow">${{ wk: 'Where things stand', '4w': 'The last 4 weeks', '12m': 'The last 12 months', all: 'All time' }[win]}</div>
     <div class="trstory">${story.map(x => `<p>${esc(x)}</p>`).join('')}</div>
     ${offC ? `<div class="trgrp"><h3>${stDot('off')}Off track</h3><div class="tchips">${offC}</div></div>` : ''}
     ${midC ? `<div class="trgrp"><h3>${stDot('mid')}Close</h3><div class="tchips">${midC}</div></div>` : ''}
     ${nOk ? `<div class="trgrp"><h3>${stDot('ok')}On track<span class="muted">· ${nOk} goal${nOk === 1 ? '' : 's'}, all below</span></h3></div>` : ''}
     ${long ? `<p class="trlong">${esc(long)}</p>` : ''}</section>`;
-  const usualLab = { wk: 'Usual, 12 months', '4w': '12-month usual', '12m': 'All-time average' }[win];
-  const legend = `<div class="trlegend" aria-hidden="true"><span><i class="lg-n"></i>${win === 'wk' ? 'Now' : capFirst(TWL[win])}</span>${usualLab ? `<span><i class="lg-u"></i>${usualLab}</span>` : ''}<span><i class="lg-z"></i>Goal zone</span></div>`;
+  const legend = '';
   const grps = [...new Set(L.map(m => m.grp))];
   const body = grps.map(g => `<section class="trsec"><h3 class="eyebrow">${g === 'Food' && win === 'wk' ? "Food · this week's plan" : g}</h3><div class="trlist">${rows.filter(x => x.m.grp === g).map(({ m, st, line, now, usual, foot }) => {
     const open = UI.topen === m.id;
-    return `<article class="trrow ${open ? 'open' : ''}" id="tr-${esc(m.id)}"><button class="trhead" data-a="topen" data-v="${esc(m.id)}" aria-expanded="${open}"><span class="trtop">${stDot(st)}<span class="trn"><b>${esc(m.n)}</b><small><span class="sr-only">${m.info ? 'For the record' : TR_ST[st]}. </span>${esc(line)}</small></span><span class="trv"><b>${now ? esc(now.txt) : '–'}</b><small>${now ? esc(now.lab) : ''}</small></span>${ic('chev', false, 'chev')}</span>${trBar(m, now, usual)}<span class="trfoot">${esc(foot)}</span></button>${open ? trDetail(m) : ''}</article>`;
+    return `<article class="trrow ${open ? 'open' : ''}" id="tr-${esc(m.id)}"><button class="trhead" data-a="topen" data-v="${esc(m.id)}" aria-expanded="${open}"><span class="trtop nv">${stDot(st)}<span class="trn"><b>${esc(m.n)}</b><small><span class="sr-only">${m.info ? 'For the record' : TR_ST[st]}. </span>${esc(line)}</small></span>${ic('chev', false, 'chev')}</span>${m.id === 'waist' ? `<span class="trfoot">${esc(foot)}</span>` : `${trNums(m, now, usual, win)}${(u => (u ? `<span class="trfoot">${esc(capFirst(u))}</span>` : ''))(now && now.lab ? now.lab.replace(/,? ?(this week|last 4 weeks|last 12 months|all time)$/, '').trim() : '')}`}</button>${open ? trDetail(m) : ''}</article>`;
   }).join('')}</div></section>`).join('');
   // dishes most often on the plan and plants not had for a while, over the last 8 weeks
   const tk = todayKey(), cnt = {}, recent = new Set();
@@ -6795,7 +6871,7 @@ function vTrends() {
   also.push(['nose', 'Nose care guide', 'The routine and the reference from the nose app', 0, noseGuide]);
   if (missing.length) also.push(['miss', 'Not on your plan for four weeks', `${missing.length} plant${missing.length > 1 ? 's' : ''}, ${esc(PLANTS[missing[0]][0].toLowerCase())} to ${esc(PLANTS[missing[missing.length - 1]][0].toLowerCase())}`, 0, () => `<div class="alsobody">${missHtml}</div>`]);
   const alsoHtml = also.length ? `<section class="trsec"><h3 class="eyebrow">Also here</h3><div class="trlist">${also.map(([k, n, sub, badge, body]) => { const open = !!(UI.tAlso || {})[k]; return `<div class="also ${open ? 'open' : ''}"><button class="alsohead" data-a="talso" data-v="${k}" aria-expanded="${open}"><span class="trn"><b>${n}</b><small>${sub}</small></span>${badge ? `<span class="abadge">${badge}</span>` : ''}${ic('chev', false, 'chev')}</button>${open ? body() : ''}</div>`; }).join('')}</div></section>` : '';
-  return `${head}${tabs}${summary}${win === 'wk' ? fxBenefits() : ''}${legend}${body}<section class="trsec prbody" id="pr-body"><h3 class="eyebrow">Weight, sleep and checks</h3>${vWeight('body')}</section>${noseTrends()}${alsoHtml}`;
+  return `${head}${tabs}<p class="trwnote">${trWinNote(win)}</p>${summary}${win === 'wk' ? fxBenefits() : ''}${legend}${body}<section class="trsec prbody" id="pr-body"><h3 class="eyebrow">Weight, sleep and checks</h3>${vWeight('body')}</section>${noseTrends()}${alsoHtml}`;
 }
 /* weeks with something still to fill in, from where each record starts to the end of last week */
 const GAPNAME = { plants: 'Plant points', cols: 'Colour groups', food: 'Food', alc: 'Alcohol', run: 'Cardio', ck: 'Check-ins' };
@@ -8115,7 +8191,7 @@ function renderSheet(fresh) {
   const root = $('sheet-root');
   if (!SH) { root.innerHTML = ''; return; }
   const old = root.querySelector('.sheet'), top = old && !fresh ? old.scrollTop : 0;
-  const html = ({ wgoal: shWGoal, ckitems: shCkItems, cupboard: shCupboard, recipe: shRecipe, pick: shPick, xadd: shAdd, custom: shCustom, target: shTarget, settings: shSettings, confirm: shConfirm, setwhen: shSetWhen, leftadd: shLeftAdd, pack: shPack, backup: shBackup, lift: shLift, trswap: shTrSwap, trset: shTrSet, tvpick: shTvPick, tvaddex: shTvAddEx, tradd: shTrAdd, have: shHave, addi: shAddI, pscan: shPScan, mkup: shMkup, fit: shFit, trre: shTrRe, weekmenu: shWeekMenu, chg: shChg, night: shNight, mydrink: shMyDrink, swap: shSwap, idea: shIdea, fx: shFx, nlog: shNoseLog })[SH.type]();
+  const html = ({ wgoal: shWGoal, ckitems: shCkItems, cupboard: shCupboard, recipe: shRecipe, pick: shPick, xadd: shAdd, custom: shCustom, move: shMove, target: shTarget, settings: shSettings, confirm: shConfirm, setwhen: shSetWhen, leftadd: shLeftAdd, pack: shPack, backup: shBackup, lift: shLift, trswap: shTrSwap, trset: shTrSet, tvpick: shTvPick, tvaddex: shTvAddEx, tradd: shTrAdd, have: shHave, addi: shAddI, pscan: shPScan, mkup: shMkup, fit: shFit, trre: shTrRe, weekmenu: shWeekMenu, chg: shChg, night: shNight, mydrink: shMyDrink, swap: shSwap, idea: shIdea, fx: shFx, nlog: shNoseLog })[SH.type]();
   root.innerHTML = `<div class="scrim" data-scrim="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(SH.title || 'Details')}"><div class="grab"></div>${html}</div></div>`;
   if (!fresh) root.querySelector('.scrim').style.animation = 'none';
   const sh = root.querySelector('.sheet'); if (!fresh) sh.style.animation = 'none';
@@ -8770,7 +8846,8 @@ function shCustom() {
   ${labelFields('c', c)}
   ${meatFish('c', c)}
   <div class="btnrow" style="margin-top:14px"><button class="btn primary" data-a="csave">Save</button><button class="btn ghost" data-a="pick" data-k="${SH.k}" data-s="${SH.s}">Pick a recipe instead</button></div>
-  ${!SH.pre && peekD(SH.k).cu[SH.s] ? `<button class="btn" style="width:100%;margin-top:8px" data-a="cagain">${ic('copy')}Have another, added on top</button>` : ''}`;
+  ${!SH.pre && peekD(SH.k).cu[SH.s] ? `<button class="btn" style="width:100%;margin-top:8px" data-a="cagain">${ic('copy')}Have another, added on top</button>
+    <div class="btnrow" style="margin-top:8px"><button class="btn" data-a="cmove">${ic('move')}Move to another day</button><button class="btn ghost" data-a="skip" data-k="${SH.k}" data-s="${SH.s}">Skip this meal</button></div>` : ''}`;
 }
 function shTarget() {
   SH.title = 'Calorie target';
@@ -8975,6 +9052,19 @@ function mergeHistory(h) {
   const parts = [[n.sl, 'night', 'nights', 'of sleep'], [n.c, 'check answer', 'check answers', ''], [n.alc, 'day', 'days', 'of alcohol'], [n.run, 'day', 'days', 'of cardio'], [n.d, 'day', 'days', 'of food history'], [n.w, 'week', 'weeks', 'of plant points'], [n.wc, 'week', 'weeks', 'of colour groups']].filter(x => x[0]).map(x => `${fmtN(x[0])} ${x[0] === 1 ? x[1] : x[2]}${x[3] ? ' ' + x[3] : ''}`);
   const cl = (n.cl ? ` Cleared ${n.cl} day${n.cl > 1 ? 's' : ''} of alcohol marked to do.` : '') + (n.fx ? ` Corrected ${n.fx} earlier entr${n.fx > 1 ? 'ies' : 'y'}.` : '');
   return parts.length ? `Added ${joinAnd(parts)}.${cl}` : n.cl ? cl.trim() : 'Nothing new to add: those days are already in the app.';
+}
+// moving a logged food, or a meal put in a slot, to another day: last week, this week or next
+function shMove() {
+  const m = SH.mv, d0 = peekD(m.k), x = m.kind === 'x' ? (d0.x || [])[m.i] : d0.sl[m.s] === '@c' ? d0.cu[m.s] : null;
+  SH.title = 'Move to another day';
+  const head = `<div class="sheethead"><div><span class="eyebrow">Move</span><h2>${x ? esc(x.n) : 'Nothing to move'}</h2></div>${closeBtn}</div>`;
+  if (!x) return `${head}<p>It's already gone from that day.</p>`;
+  const st = startOf(m.k), tk = todayKey();
+  const wk = s => `<div class="mvwk"><span class="eyebrow">${s === startOf(tk) ? 'This week' : s < startOf(tk) ? 'Last week' : 'Next week'}</span><div class="mvdays">${weekDays(s).map(k => {
+    const here = k === m.k, slot = m.kind === 'cu' ? dayCalc(k).slots[m.s] : null, busy = slot && slot.kind !== 'empty' && slot.kind !== 'skip';
+    return `<button class="mvday ${k === tk ? 'today' : ''}" ${here ? 'disabled aria-current="true"' : `data-a="xmoveto" data-k="${k}"`} aria-label="${fmtDay(k)}${here ? ', where it is now' : busy ? `, in place of ${esc(slot.r ? slot.r.n : slot.c ? slot.c.n : 'what\'s planned')}` : ''}"><span>${DOW[dayIndex(k)].slice(0, 2)}</span><b>${parse(k).getDate()}</b>${busy ? '<i aria-hidden="true"></i>' : ''}</button>`; }).join('')}</div></div>`;
+  const weeks = [addDays(st, -7), st, addDays(st, 7)].filter((s, i) => i > 0 || s >= addDays(startOf(tk), -7));
+  return `${head}<p class="small muted" style="margin-top:0">${m.kind === 'x' ? 'It moves with its figures, added on top of that day.' : `It goes in as that day's ${SLOTNAME[m.s].toLowerCase()}. A dot means something's planned there already: this takes its place. ${fmtDay(m.k)} goes back to its plan.`}</p>${weeks.map(wk).join('')}`;
 }
 function shConfirm() {
   SH.title = SH.head;
@@ -9424,7 +9514,7 @@ const ACT = {
     foodPut(S, day.cu[SH.s], SH.k);
     save(); closeSheet(); render();
   },
-  skip(d) { setSlot(d.k, d.s, '@skip'); closeSheet(); render(); },
+  skip(d) { const day = D(d.k); if (day.sl[d.s] === '@c') { delete day.cu[d.s]; delete day.done[d.s]; } setSlot(d.k, d.s, '@skip'); closeSheet(); render(); },
   clearslot(d) { const day = D(d.k); delete day.sl[d.s]; delete day.cu[d.s]; delete day.done[d.s]; save(); closeSheet(); render(); },
   rate(d) { rateDish(d.r || SH.r, +d.v); if (SH && SH.type === 'recipe') renderSheet(); if (PM) renderPrep(); render(); },
   serv(d) { SH.n = Math.max(1, Math.min(12, (SH.n || 1) + +d.v)); renderSheet(); },
@@ -9486,6 +9576,15 @@ const ACT = {
   },
   xrm() { const xs = D(SH.dk || UI.day).x, x = xs[SH.ei]; if (x) { xs.splice(SH.ei, 1); toast(`Removed ${x.n}`); } save(); closeSheet(); render(); },
   xdel(d) { D(UI.day).x.splice(+d.i, 1); save(); render(); },
+  xmove(d) { const k = UI.day, x = (peekD(k).x || [])[+d.i]; if (!x) return; openSheet({ type: 'move', mv: { kind: 'x', k, i: +d.i } }); },
+  cmove() { if (!SH || SH.type !== 'custom') return; openSheet({ type: 'move', mv: { kind: 'cu', k: SH.k, s: SH.s } }); },
+  xmoveto(d) {
+    if (!SH || SH.type !== 'move') return; const m = SH.mv, to = d.k; if (!to || to === m.k) return;
+    const from = D(m.k); let n = '';
+    if (m.kind === 'x') { const x = from.x[m.i]; if (!x) { closeSheet(); return; } from.x.splice(m.i, 1); D(to).x.push(x); n = x.n; }
+    else { const c = from.sl[m.s] === '@c' ? from.cu[m.s] : null; if (!c) { closeSheet(); return; } const t = D(to); t.sl[m.s] = '@c'; t.cu[m.s] = c; delete t.done[m.s]; delete from.sl[m.s]; delete from.cu[m.s]; delete from.done[m.s]; n = c.n; }
+    save(); closeSheet(); render(); toast(`Moved ${n} to ${fmtDay(to)}`);
+  },
   target() { openSheet({ type: 'target' }); },
   tpreset(d) { $('t-v').value = d.v; },
   tsave() { const v = Math.round(+$('t-v').value); if (v < 800 || v > 6000) { toast('Pick something between 800 and 6,000'); return; } holdPast(UI.day); D(UI.day).t = v === setAt(UI.day).target ? null : v; save(); closeSheet(); render(); },
@@ -9709,7 +9808,7 @@ const ACT = {
     document.querySelectorAll('#main [data-ck]').forEach(el => { const id = el.dataset.ck; if (wasSaved && !(id in prev) && el.value === el.dataset.init) return; c[id] = +el.value ? 1 : 0; });
     if (kg) w.log[k] = +kg.toFixed(3); else delete w.log[k];
     if (wa) w.waist[k] = wa; else if ($('ck-ww')) delete w.waist[k];
-    const e = { c }; if (sl !== null) e.sl = sl; S.ck[k] = e;
+    const e = { c }; if (sl !== null) e.sl = sl; if (wna && !kg) e.wna = 1; e.at = (S.ck[k] && S.ck[k].at) || Date.now(); S.ck[k] = e;
     // a new check-in records yesterday's alcohol (empty = none) and cardio; editing an old one leaves them alone unless changed
     const yk = addDays(k, -1), uEl = $('ck-u'), rn = document.querySelector('#main [data-ckrun]');
     if (!wasSaved || !uEl || uEl.value.trim() !== (uEl.dataset.init || '')) { S.alc[yk] = uv ? Math.round(+uv * 10) / 10 : 0; logDrinks(yk, S.alc[yk]); }
@@ -10497,12 +10596,12 @@ function trNewLog(date, sess) {
   const base = rs ? `re${m[2]}` : sess;
   let id = `t${date}${base}`; for (let i = 2; S.tr.logs[id]; i++) id = `t${date}${base}${i}`;
   if (rs) {
-    const ex = rs.ex.map(e => { const x = reEx(e, kit), sg = trSuggest(x, e.sl, phase, date, id); return { slot: e.sl, ex: x, n: e.n, ...(sg.lad ? { lad: sg.lad } : {}), feel: '', note: '', sets: Array.from({ length: e.n }, () => ({ kg: sg.kg !== null ? String(sg.kg) : '', reps: '', rir: '', done: false })) }; });
+    const ex = rs.ex.map(e => { const ek = trExKit(st, sess, e.sl, kit), x = reEx(e, ek), sg = trSuggest(x, e.sl, phase, date, id); return { slot: e.sl, ex: x, n: e.n, ...(ek !== kit ? { kit: ek } : {}), ...(sg.lad ? { lad: sg.lad } : {}), feel: '', note: '', sets: Array.from({ length: e.n }, () => ({ kg: sg.kg !== null ? String(sg.kg) : '', reps: '', rir: '', done: false })) }; });
     return { id, date, sess, rt: rs.lab, phase, dose, deload, ...kk, readiness: null, note: '', ex, fin: false, created: Date.now(), updated: Date.now() };
   }
   const ex = sessSlots(sess, phase).map(sl => {
-    const x = slotEx(sl, kit), n = slotSets(sl, phase, dose), sg = trSuggest(x, sl, phase, date, id);
-    return { slot: sl, ex: x, ...(sg.lad ? { lad: sg.lad } : {}), feel: '', note: '', sets: Array.from({ length: n }, () => ({ kg: sg.kg !== null ? String(sg.kg) : '', reps: '', rir: '', done: false })) };
+    const ek = trExKit(st, sess, sl, kit), x = slotEx(sl, ek), n = slotSets(sl, phase, dose), sg = trSuggest(x, sl, phase, date, id);
+    return { slot: sl, ex: x, ...(ek !== kit ? { kit: ek } : {}), ...(sg.lad ? { lad: sg.lad } : {}), feel: '', note: '', sets: Array.from({ length: n }, () => ({ kg: sg.kg !== null ? String(sg.kg) : '', reps: '', rir: '', done: false })) };
   });
   return { id, date, sess, phase, dose, deload, ...kk, readiness: null, note: '', ex, fin: false, created: Date.now(), updated: Date.now() };
 }
@@ -10534,13 +10633,25 @@ function sesPct(l) {
   const xs = l.ex.filter(e => exTgt(l, e) > 0 || e.sets.length); if (!xs.length) return 0;
   return xs.reduce((a, e) => a + (e.nd ? 0 : Math.min(1, exDone(e) / Math.max(1, exTgt(l, e)))), 0) / xs.length;
 }
+// the session's main lift: its first, heaviest slot (bench, squat, overhead press, deadlift)
+const exMain = e => !!SLOTDEF[e.slot] && (SLOTDEF[e.slot].role === 'main' || SLOTDEF[e.slot].role === 'heavy');
+function sesCredit(l) {
+  const p = sesPct(l); if (p <= 0) return 0;
+  const mainIn = l.ex.filter(e => exMain(e) && exTgt(l, e) > 0).every(e => !e.nd && exDone(e) >= exTgt(l, e));
+  return p >= 0.75 - 1e-9 && mainIn ? 1 : p;
+}
+const sesFull = l => sesCredit(l) >= 1;
+const sesCount = ls => ls.reduce((a, l) => a + sesCredit(l), 0);
 // quarters, as on the monthly scorecard: 8¾
 const fmtQtr = v => { const q = Math.round(v * 4) / 4, w = Math.floor(q), f = q - w; return `${w || !f ? w : ''}${f === 0.25 ? '¼' : f === 0.5 ? '½' : f === 0.75 ? '¾' : ''}`; };
 const phaseTxt = phase => ({ cut: 'Cutting, so the weights stay heavy and the volume moderate: the job is to keep every bit of muscle while the fat comes off.', maint: 'Holding steady: heavy weights, moderate volume, and a rep or two added wherever it comes.', bulk: 'Bulking: more sets and a few more reps, adding weight as soon as the top of each range comes easily.' }[phase]);
 // a planned session's exercises and sets at a dose, before it's started
-function trSesEx(id, phase, dose, kit) {
-  if (SESS[id]) return sessSlots(id, phase).map(sl => ({ ex: slotEx(sl, kit), n: slotSets(sl, phase, dose) })).filter(e => e.n > 0);
-  const x = trReSes(id); return x ? x.ex.map(e => ({ ex: reEx(e, kit), n: e.n })) : [];
+// an exercise's own kit in a planned session, if you've given it one for the week
+const trExKit = (st, sess, sl, kit) => { const w = st && S.tr.weeks && S.tr.weeks[st], o = w && w.ek && w.ek[sess]; return (o && o[sl]) || kit || 'vit'; };
+const KIT_AB = { vit: 'Vitruvian', db: 'Dumbbells', bw: 'Bodyweight' };
+function trSesEx(id, phase, dose, kit, st) {
+  if (SESS[id]) return sessSlots(id, phase).map(sl => { const k = trExKit(st, id, sl, kit); return { sl, k, ex: slotEx(sl, k), n: slotSets(sl, phase, dose) }; }).filter(e => e.n > 0);
+  const x = trReSes(id); return x ? x.ex.map(e => { const k = trExKit(st, id, e.sl, kit); return { sl: e.sl, k, ex: reEx(e, k), n: e.n }; }) : [];
 }
 // which session is open on the week list: the one you picked, else the one to do next
 function trOpenKey(st) {
@@ -10555,19 +10666,22 @@ function trWeekRow(r, o) {
   if (l) {
     const did = tvDone(l), tgt = tvTarget(l), left = l.ex.filter(e => !e.nd && exTgt(l, e) > 0 && exDone(e) < exTgt(l, e)), all = !left.length, nd = l.ex.filter(e => e.nd).length, pc = Math.round(sesPct(l) * 100);
     sub = `${r.extra ? 'Extra · ' : ''}${l.kit ? `${KITS[l.kit]} · ` : ''}${did} of ${tgt} sets · ${pc}%${nd ? ` · ${nd} not done` : ''} · ${all ? (l.fin ? 'finished' : 'every set in') : `${left.length} exercise${left.length === 1 ? '' : 's'} left`}`;
-    chip = all && l.fin ? `<span class="wt wt-ok">${ic('check')}Done</span>` : !l.fin ? '<span class="wt wt-warn">Started</span>' : `<span class="wt wt-warn">${left.length} left</span>`;
+    const cr = sesCredit(l);
+    chip = l.fin && cr >= 1 ? `<span class="wt wt-ok">${ic('check')}Done</span>` : !l.fin ? '<span class="wt wt-warn">Started</span>' : cr > 0 ? `<span class="wt wt-warn">${pc}% done</span>` : '<span class="wt wt-warn">Nothing done</span>';
+    if (l.fin && cr > 0 && cr < 1) sub += ` · counts as ${pc}%${!all ? '' : ' (main lift not in)'}`;
+    if (l.fin && cr <= 0) sub += ' · doesn\'t count';
     const items = l.ex.map((e, i) => ({ e, i })).filter(({ e }) => exTgt(l, e) > 0 || e.sets.length).map(({ e, i }) => {
       const d = exDone(e), n = Math.max(exTgt(l, e), 1), full = d >= n;
       const btn = e.nd ? `<button class="tvnd undo" data-a="trnd" data-id="${l.id}" data-e="${i}" aria-label="Undo: ${esc(exName(e.ex))} not done">Undo</button>`
         : full ? '<span></span>' : `<button class="tvnd" data-a="trnd" data-id="${l.id}" data-e="${i}" aria-label="Mark ${esc(exName(e.ex))} as not done">${ic('x')}</button>`;
       return `<li class="tvx ${e.nd ? 'nd' : full ? 'on' : d ? 'part' : ''}"><span class="bx" aria-hidden="true">${e.nd ? ic('x') : full ? ic('check') : ''}</span><span class="nm">${esc(exName(e.ex))}</span><span class="v">${d}/${n}</span>${btn}</li>`;
     }).join('');
-    body = `<ul class="tvxs">${items}</ul><div class="btnrow tvxgo">${!l.fin || !all ? `<button class="btn sm primary" data-a="tvstart" data-s="${esc(l.sess)}" data-id="${l.id}">${ic('play')}Carry on</button>` : `<button class="btn sm" data-a="tvopen" data-id="${l.id}">Open the session</button>`}</div>`;
+    body = `<ul class="tvxs">${items}</ul><div class="btnrow tvxgo">${!l.fin || !all || cr < 1 ? `<button class="btn sm primary" data-a="tvstart" data-s="${esc(l.sess)}" data-id="${l.id}">${ic('play')}Carry on</button>` : `<button class="btn sm" data-a="tvopen" data-id="${l.id}">Open the session</button>`}</div>`;
   } else {
-    const kit = trKit(startOf(r.k), r.sess), se = trSesInfo(r.sess, phase, dose, null, kit), list = trSesEx(r.sess, phase, dose, kit);
+    const kit = trKit(startOf(r.k), r.sess), se = trSesInfo(r.sess, phase, dose, null, kit), list = trSesEx(r.sess, phase, dose, kit, startOf(r.k));
     sub = `${kit !== 'vit' ? `${KITS[kit]} · ` : ''}${esc(se.d)}${se.nEx ? ` · ${se.nEx} exercise${se.nEx === 1 ? '' : 's'}${se.mins ? ` · about ${se.mins} min` : ''}` : ''}`;
     chip = today ? '<span class="wt">Today</span>' : ic('chev');
-    body = `<ul class="tvxs">${list.map(e => `<li class="tvx"><span class="bx" aria-hidden="true"></span><span>${esc(exName(e.ex))}</span><span class="v">${e.n} set${e.n === 1 ? '' : 's'}</span></li>`).join('')}</ul><div class="wchead tvkit"><span class="small muted">Kit</span><div class="seg mini3" role="group" aria-label="Kit for this session">${Object.keys(KITS).map(v => `<button data-a="trskit" data-s="${esc(r.sess)}" data-k="${r.k}" data-v="${v}" aria-pressed="${kit === v}">${KITS[v]}</button>`).join('')}</div></div><div class="btnrow tvxgo"><button class="btn sm primary" data-a="tvstart" data-s="${esc(r.sess)}">${ic('play')}${today ? 'Start' : 'Start it today'}</button></div>`;
+    body = `<ul class="tvxs">${list.map(e => `<li class="tvx"><span class="bx" aria-hidden="true"></span><span>${esc(exName(e.ex))}</span><span class="v">${e.n} set${e.n === 1 ? '' : 's'}</span>${e.sl && KIT_SL[e.sl] ? `<button class="tvkx ${e.k !== kit ? 'own' : ''}" data-a="trexkit" data-s="${esc(r.sess)}" data-k="${r.k}" data-sl="${esc(e.sl)}" data-v="${e.k}" aria-label="${esc(exName(e.ex))}: ${KIT_AB[e.k]}. Tap for other kit">${KIT_AB[e.k]}</button>` : ''}</li>`).join('')}</ul><p class="small muted tvkxn">Tap the kit on an exercise to change just that one.</p><div class="wchead tvkit"><span class="small muted">Kit</span><div class="seg mini3" role="group" aria-label="Kit for this session">${Object.keys(KITS).map(v => `<button data-a="trskit" data-s="${esc(r.sess)}" data-k="${r.k}" data-v="${v}" aria-pressed="${kit === v}">${KITS[v]}</button>`).join('')}</div></div><div class="btnrow tvxgo"><button class="btn sm primary" data-a="tvstart" data-s="${esc(r.sess)}">${ic('play')}${today ? 'Start' : 'Start it today'}</button></div>`;
   }
   const name = l ? trSN(l.sess, l) : trSesInfo(r.sess, phase, dose, null).n;
   return `<li class="${isOpen ? 'open' : ''}"><button class="tvrow ${today ? 'today' : ''}" data-a="tropen" data-v="${key}" aria-expanded="${isOpen}">${day}<span class="n"><b>${esc(name)}</b><small>${sub}</small></span>${isOpen ? ic('down') : chip}</button>${isOpen ? body : ''}</li>`;
@@ -10580,7 +10694,7 @@ function vTrain() {
   const o = { tk, phase, dose, open };
   const rows = all.map(r => (r.sess || r.log ? trWeekRow(r, o) : `<li><div class="tvrow miss"><b class="d">${DOW[dayIndex(r.k)]} ${parse(r.k).getDate()}</b><span class="n"><b>${r.missed ? 'Missed' : 'Spare day'}</b><small>${r.missed ? 'The sessions move along to the next days' : 'Every session already has a day'}</small></span></div></li>`)).join('');
   // how far through the week: sessions finished, and sets done against everything planned
-  const ses = all.filter(r => r.sess || r.log), fin = ses.filter(r => r.log && r.log.fin).length;
+  const ses = all.filter(r => r.sess || r.log), fin = fmtQtr(ses.reduce((a, r) => a + (r.log ? sesCredit(r.log) : 0), 0));
   const setsIn = ses.reduce((a, r) => a + (r.log ? tvDone(r.log) : 0), 0), setsAll = ses.reduce((a, r) => a + (r.log ? tvTarget(r.log) : trSesEx(r.sess, phase, dose).reduce((x, e) => x + e.n, 0)), 0);
   const wpc = ses.length ? ses.reduce((a, r) => a + (r.log ? sesPct(r.log) : 0), 0) / ses.length : 0;
   const sum = ses.length ? `<div class="trwsum"><span><b>${fin} of ${ses.length}</b> done</span><span class="trbar" aria-hidden="true"><i style="width:${Math.min(100, wpc * 100).toFixed(1)}%"></i></span><span class="small muted">${Math.round(wpc * 100)}% · ${setsIn} of ${setsAll} sets</span></div>` : '';
@@ -10790,9 +10904,10 @@ function renderTV() {
 }
 function tvCard(l, e, i) {
   const x = EX[e.ex] || {}, sl = e.slot, def = SLOTDEF[sl], ph = l.phase, tgt = exTgt(l, e);
-  const opts = def ? [...new Set([e.ex, ...slotOpts(sl, l.kit)])] : [e.ex];
+  const ek = e.kit || l.kit || 'vit', opts = def ? [...new Set([e.ex, ...slotOpts(sl, ek)])] : [e.ex];
+  const kitRow = def && KIT_SL[sl] ? `<div class="seg mini3 tvexkit" role="group" aria-label="Kit for ${esc(exName(e.ex))}">${Object.keys(KITS).map(v => `<button data-a="tvexkit" data-e="${i}" data-v="${v}" aria-pressed="${ek === v}">${KITS[v]}</button>`).join('')}</div>` : '';
   const sel = opts.length > 1 ? `<select class="tvname" data-tf="swap" data-e="${i}" aria-label="Exercise">${opts.map(id => `<option value="${esc(id)}" ${id === e.ex ? 'selected' : ''}>${esc(exName(id))}</option>`).join('')}</select>` : `<b class="tvname1">${esc(exName(e.ex))}</b>`;
-  if (!e.sets.length) return `<article class="tvex skip" id="tvx-${i}"><div class="tvex-top">${sel}</div><p class="small muted" style="margin:4px 0 0">${def && !slotSets(sl, ph, l.dose) ? 'Not in the minimal dose.' : 'No sets.'}</p><button class="btn sm" data-a="tvaddset" data-e="${i}" data-v="${def ? Math.max(1, slotSets(sl, ph, 'eff')) : 1}">${ic('plus')}Add ${def ? Math.max(1, slotSets(sl, ph, 'eff')) : 1} set${def && slotSets(sl, ph, 'eff') === 1 ? '' : 's'}</button></article>`;
+  if (!e.sets.length) return `<article class="tvex skip" id="tvx-${i}"><div class="tvex-top">${sel}</div>${kitRow}<p class="small muted" style="margin:4px 0 0">${def && !slotSets(sl, ph, l.dose) ? 'Not in the minimal dose.' : 'No sets.'}</p><button class="btn sm" data-a="tvaddset" data-e="${i}" data-v="${def ? Math.max(1, slotSets(sl, ph, 'eff')) : 1}">${ic('plus')}Add ${def ? Math.max(1, slotSets(sl, ph, 'eff')) : 1} set${def && slotSets(sl, ph, 'eff') === 1 ? '' : 's'}</button></article>`;
   const last = trLast(e.ex, l.date, l.id), sg = def ? trSuggest(e.ex, sl, ph, l.date, l.id) : null;
   const rx = def ? `${tgt} × ${repTxt(sl, ph, e.ex)}` : `${e.sets.length} sets`, r = def ? roleOf(sl) : null;
   const rows = e.sets.map((s, j) => `<span class="sn">${j + 1}</span>
@@ -10802,6 +10917,7 @@ function tvCard(l, e, i) {
     <button class="stick" data-a="tvtick" data-e="${i}" data-s="${j}" aria-pressed="${!!s.done}" aria-label="Set ${j + 1} done">${ic('check')}</button>`).join('');
   return `<article class="tvex ${e.nd ? 'nd' : ''}" id="tvx-${i}">
     <div class="tvex-top">${sel}<span class="rx">${rx}</span></div>
+    ${kitRow}
     ${e.nd ? `<p class="tvndn">${ic('x')}Marked not done on the week list. Log a set and it counts again.</p>` : ''}
     ${r ? `<p class="small muted" style="margin:2px 0 0">Stop ${slotRir(sl, l.deload, e.ex)} short · rest ${mins(r.rest)}${x.bw ? ' · bodyweight' : x.each ? ' · kg per dumbbell' : ''}</p>` : ''}
     <p class="small" style="margin:4px 0 0">${last ? `Last time (${shortD(last.date)}): ${esc(setsTxt(last.sets, x.bw, x.each))}` : '<span class="muted">No earlier sets for this one.</span>'}</p>
@@ -10940,14 +11056,32 @@ Object.assign(ACT, {
   trdose(d) { trWk(startOf(todayKey())).dose = d.v; trSave(); render(); },
   // the week's kit; sessions given their own keep it unless it now matches the week's
   trkit(d) { const st = startOf(todayKey()), w = trWk(st); if (d.v === 'vit') delete w.kit; else w.kit = d.v; if (w.sk) { Object.keys(w.sk).forEach(s => { if (w.sk[s] === trKitWk(st)) delete w.sk[s]; }); if (!Object.keys(w.sk).length) delete w.sk; } trSave(); render(); },
-  trskit(d) { const st = startOf(d.k || todayKey()), w = trWk(st); w.sk = w.sk || {}; if (d.v === trKitWk(st)) delete w.sk[d.s]; else w.sk[d.s] = d.v; if (!Object.keys(w.sk).length) delete w.sk; trSave(); render(); },
+  trskit(d) { const st = startOf(d.k || todayKey()), w = trWk(st); w.sk = w.sk || {}; if (d.v === trKitWk(st)) delete w.sk[d.s]; else w.sk[d.s] = d.v; if (!Object.keys(w.sk).length) delete w.sk;
+    if (w.ek && w.ek[d.s]) { Object.keys(w.ek[d.s]).forEach(sl => { if (w.ek[d.s][sl] === d.v) delete w.ek[d.s][sl]; }); if (!Object.keys(w.ek[d.s]).length) delete w.ek[d.s]; if (!Object.keys(w.ek).length) delete w.ek; }
+    trSave(); render(); },
+  // one exercise's kit in a planned session, round the three
+  trexkit(d) {
+    const st = startOf(d.k || todayKey()), w = trWk(st), base = trKit(st, d.s), ks = Object.keys(KITS), nx = ks[(ks.indexOf(d.v) + 1) % ks.length];
+    w.ek = w.ek || {}; w.ek[d.s] = w.ek[d.s] || {};
+    if (nx === base) delete w.ek[d.s][d.sl]; else w.ek[d.s][d.sl] = nx;
+    if (!Object.keys(w.ek[d.s]).length) delete w.ek[d.s]; if (!Object.keys(w.ek).length) delete w.ek;
+    trSave(); render(); toast(`${exName(slotEx(d.sl, nx))} (${KITS[nx].toLowerCase()})`);
+  },
   // switching kit mid-session: exercises not started yet move over; anything with sets logged stays as it is
   tvkit(d) {
     const l = tvLog(); if (!l || (l.kit || 'vit') === d.v) return;
     if (d.v === 'vit') delete l.kit; else l.kit = d.v;
     let kept = 0;
-    l.ex.forEach((e, i) => { if (!SLOTDEF[e.slot]) return; if (e.sets.some(s => tnum(s.reps) > 0 || s.done)) { kept++; return; } tvSwapTo(l, i, slotEx(e.slot, l.kit)); });
+    l.ex.forEach((e, i) => { if (!SLOTDEF[e.slot]) return; if (e.sets.some(s => tnum(s.reps) > 0 || s.done)) { kept++; return; } delete e.kit; tvSwapTo(l, i, slotEx(e.slot, l.kit)); });
     trSave(l); renderTV(); toast(`${KITS[d.v]} for this session${kept ? `; ${kept} exercise${kept === 1 ? '' : 's'} with sets logged stay${kept === 1 ? 's' : ''} as ${kept === 1 ? 'it is' : 'they are'}` : ''}`);
+  },
+  // one exercise's kit, mid-session: only before any of its sets are logged, so nothing logged gets moved to another lift
+  tvexkit(d) {
+    const l = tvLog(); if (!l) return; const i = +d.e, e = l.ex[i]; if (!e || !SLOTDEF[e.slot]) return;
+    const cur = e.kit || l.kit || 'vit'; if (cur === d.v) return;
+    if (e.sets.some(s => tnum(s.reps) > 0 || s.done)) { toast('Sets are logged for this one. Clear them first, or add the other version as an extra exercise'); return; }
+    if (d.v === (l.kit || 'vit')) delete e.kit; else e.kit = d.v;
+    tvSwapTo(l, i, slotEx(e.slot, d.v)); trSave(l); renderTV(); toast(`${exName(e.ex)} (${KITS[d.v].toLowerCase()})`);
   },
   tvlad(d) { const l = tvLog(); if (!l) return; const e = l.ex[+d.e], v = +d.v; if (!e) return; if (v >= 1 && v <= 4) e.lad = v; else delete e.lad; trSave(l); renderTV(); },
   trdeload(d) { trWk(startOf(todayKey())).deload = d.v === '1'; trSave(); render(); toast(d.v === '1' ? 'Deload week: minimal dose, same weights' : 'A normal week'); },
@@ -10967,7 +11101,8 @@ Object.assign(ACT, {
     const was = l.fin; l.fin = true; trSave(l);
     const b = was ? [] : tvBests(l);
     tvClose();
-    toast(b.length ? `New best: ${b.join(', ')} estimated max` : `Saved ${trSN(l.sess, l)}: ${tvDone(l)} of ${tvTarget(l)} sets`);
+    const cr = sesCredit(l);
+    toast(b.length ? `New best: ${b.join(', ')} estimated max` : cr <= 0 ? `Saved ${trSN(l.sess, l)} with nothing ticked, so it doesn't count yet` : cr < 1 ? `Saved ${trSN(l.sess, l)}: counts as ${Math.round(cr * 100)}%` : `Saved ${trSN(l.sess, l)}: ${tvDone(l)} of ${tvTarget(l)} sets`);
   },
   tvready(d) { const l = tvLog(); if (!l) return; l.readiness = l.readiness === +d.v ? null : +d.v; trSave(l); document.querySelectorAll('.scale10 button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === l.readiness))); },
   tvdose(d) { const l = tvLog(); if (!l || l.dose === d.v) return; trApplyDose(l, d.v); trSave(l); renderTV(); },
@@ -11226,16 +11361,16 @@ document.addEventListener('change', e => {
 /* ── for Trends ── */
 // sessions by day (a session counts once it's finished or has a set ticked)
 // a session counts for what was done of it (see sesPct)
-function liftDays() { const m = {}; trLogsAll().forEach(l => { if (!(l.fin || tvDone(l))) return; const p = sesPct(l); if (p > 0) m[l.date] = (m[l.date] || 0) + p; }); return { m, first: Object.keys(m).sort()[0] || '9999' }; }
+function liftDays() { const m = {}; trLogsAll().forEach(l => { const p = sesCredit(l); if (p > 0) m[l.date] = (m[l.date] || 0) + p; }); return { m, first: Object.keys(m).sort()[0] || '9999' }; }
 function liftWeek() {
-  const tk = todayKey(), st = startOf(tk), plan = trPlan(st), done = trLogsIn(st).filter(l => l.fin || tvDone(l)).length, days = trDays(st);
+  const tk = todayKey(), st = startOf(tk), plan = trPlan(st), done = sesCount(trLogsIn(st)), days = trDays(st);
   return { done, planned: plan.planned, due: days.filter(k => k <= tk).length, next: plan.rows.find(r => !r.log && r.sess && r.k >= tk) };
 }
 function liftLight() {
   if (!trLogsAll().length) return { st: 'none', txt: 'Nothing logged yet' };
   const x = liftWeek(), behind = x.due - x.done;
   const nx = x.next ? `; ${trSN(x.next.sess)} ${x.next.k === todayKey() ? 'today' : `on ${DOWL[dayIndex(x.next.k)]}`}` : '';
-  return { st: behind <= 0 ? 'ok' : behind === 1 ? 'mid' : 'off', txt: x.planned ? `${x.done} of ${x.planned} this week${nx}` : `${x.done} this week, no days picked` };
+  return { st: behind <= 0.01 ? 'ok' : behind <= 1 ? 'mid' : 'off', txt: x.planned ? `${fmtQtr(x.done)} of ${x.planned} this week${nx}` : `${fmtQtr(x.done)} this week, no days picked` };
 }
 
 /* ───────────── the week in slides ─────────────
@@ -11364,10 +11499,10 @@ function wkScore(st) {
   // activity: lifting, if you've started logging it
   const trOn = Object.values(S.tr.logs).some(l => l.date <= last) || Object.values(S.tr.adds).some(a => a.date <= last);
   if (trOn) {
-    const L = trLedger(st), p = L.dose === 'min' ? L.min : L.eff, T = L.dose === 'min' ? L.tMin : L.tEff, done = trLogsIn(st).filter(l => l.fin || tvDone(l)).length, planned = trPlan(st).planned;
+    const L = trLedger(st), p = L.dose === 'min' ? L.min : L.eff, T = L.dose === 'min' ? L.tMin : L.tEff, done = sesCount(trLogsIn(st)), planned = trPlan(st).planned;
     const behind = Object.keys(MUSC).filter(m => T[m] - L.done[m] >= 1).sort((a, b) => (T[b] - L.done[b]) / T[b] - (T[a] - L.done[a]) / T[a]).slice(0, 2).map(m => MUSC[m].toLowerCase());
     const s = p >= 90 ? 'ok' : p >= 65 ? 'mid' : 'off', dn = DOSE_N[L.dose].toLowerCase();
-    add({ id: 'lift', cv: p, better: 'hi', thr: 5, grp: 'Activity', n: 'Training', art: 'lift', st: s, fig: `${p}%`, unit: `of the ${dn} dose`, txt: `${p}% of the ${dn} dose · ${done} session${done === 1 ? '' : 's'}`,
+    add({ id: 'lift', cv: p, better: 'hi', thr: 5, grp: 'Activity', n: 'Training', art: 'lift', st: s, fig: `${p}%`, unit: `of the ${dn} dose`, txt: `${p}% of the ${dn} dose · ${fmtQtr(done)} session${done === 1 ? '' : 's'}`,
       line: s === 'ok' ? `${nWord(done, 'session')}, and ${p >= 100 ? 'every muscle got its sets' : 'near enough every muscle got its sets'}.` : done ? `${nWord(done, 'session')} reached ${p}% of the dose.${behind.length ? ` ${capF(joinAnd(behind))} fell furthest behind.` : ''}` : 'No lifting logged this week.',
       detail: planned ? `${done} of ${planned} planned sessions` : '', short: `${p}% of the dose`,
       tip: `${behind.length ? `${capF(joinAnd(behind))} were furthest behind. ` : ''}If a session slips, Rearrange the rest of the week on the Train page fills the gaps from what's left.`, gap: (100 - p) / 100 });
@@ -13962,7 +14097,7 @@ function gmWeek(st) {
   const days = weekDays(st), units = days.reduce((a, k) => a + gmUnits(k, S.days[k] ? dcc(k) : null), 0);
   if (units >= ALC.big) add('alc', 'alcohol', `${fmtU(units)} units: a binge week`, -30);
   else if (units < ALC.week) add('alc', 'alcohol', `${fmtU(units)} units, under ${ALC.week}`, 25);
-  try { const pl = trPlan(st), done = trLogsIn(st).filter(l => l.fin || tvDone(l)).length; if (pl.planned > 0 && done >= pl.planned) add('lift', 'lift', `All ${pl.planned} sessions done`, 30); } catch (e) { /* no plan */ }
+  try { const pl = trPlan(st), done = sesCount(trLogsIn(st)); if (pl.planned > 0 && done >= pl.planned - 1e-9) add('lift', 'lift', `All ${pl.planned} sessions done`, 30); } catch (e) { /* no plan */ }
   const runs = days.filter(k => S.run[k] === 1).length; if (runs >= 2) add('run', 'run', `${runs} runs`, 15);
   out.got = out.items.reduce((a, x) => a + x.got, 0);
   return (C.wk[st] = out);
@@ -14112,7 +14247,7 @@ let GM = null;
 const GM_HEAD = {
   great: ['Cracking day.', 'That\'s the stuff.', 'Textbook.', 'Nailed it.', 'Proper good day.'],
   good: ['Solid day.', 'Not bad at all.', 'Decent effort.', 'Good enough, nearly great.'],
-  bad: ['Not your finest.', 'That one got away.', 'Rough day.', 'We need a word.']
+  bad: ['A dip, not a trend.', 'One to learn from.', 'Not the best day, and that\'s fine.', 'Tomorrow\'s a fresh go.']
 };
 function gmPick(arr, k) { return arr[hashStr(k) % arr.length]; }
 function gmLvArt(n, size) {
@@ -14124,7 +14259,7 @@ function gmMedal(art, size, off) { return `<span class="gmmedal ${off ? 'off' : 
 function gmAimsHtml(k) {
   const A = gmAims(k), T = gmTotal(), sk = gmStreak(), y = addDays(k, -1), yx = gmClosed(y) && gmOn(y) ? gmDay(y) : null, ye = G().d[y];
   const extra = A.max - A.aims.reduce((a, x) => a + x.pts, 0);
-  return `<div class="gmov" role="dialog" aria-modal="true" aria-label="Today's aims"><div class="gmsheet in">
+  return `<div class="gmov gmplum" role="dialog" aria-modal="true" aria-label="Today's aims"><div class="gmsheet in">
     <div class="gmrow"><span class="eyebrow">${fmtDay(k)} · day ${daysBetween(startOf(k), k) + 1} of 7</span><span class="gmlv">${ic('star', true)}Lvl ${T.lv}</span></div>
     <h2 class="gmh">Today's aims</h2>
     ${yx ? `<p class="gmyest ${yx.tier}">${ic(yx.tier === 'bad' ? 'warn' : 'check')}<span>Yesterday: <b>${fmtN(yx.got)} of ${yx.max} points</b>${ye && ye.auto ? ', closed for you overnight' : ''}.</span></p>` : ''}
@@ -14135,10 +14270,10 @@ function gmAimsHtml(k) {
 }
 function gmDoneHtml(k) {
   const x = gmDay(k), T = gmTotal(), sk = gmStreak(), e = G().d[k] || {}, tier = x.tier;
-  const items = x.items.filter(i => i.max > 0 || i.got !== 0).sort((a, b) => (tier === 'bad' ? a.got - b.got : b.got - a.got));
+  const items = x.items.filter(i => i.max > 0 || i.got !== 0).sort((a, b) => b.got - a.got);
   const pct = Math.round(x.pct * 100), head = gmPick(GM_HEAD[tier], k);
   const okN = x.items.filter(i => i.st === 'ok').length, now = k === todayKey();
-  const sub = tier === 'bad' ? `${now && !sk ? 'Streak\'s back to 0. ' : ''}Here's the damage:` : tier === 'great' ? `${nWord(okN, 'aim')} met${now && sk ? `, and the streak's alive: ${ic('flame', true)}<b>${nWord(sk, 'day')}</b>` : ''}.` : `${nWord(okN, 'aim')} met.${now ? (sk ? ` Streak: ${ic('flame', true)}<b>${sk}</b>` : ' Under 60% of the points, so the streak starts again.') : ''}`;
+  const sub = tier === 'bad' ? `${okN ? `${nWord(okN, 'aim')} still met. ` : ''}Here's what went well and what slipped${now && !sk ? '; the streak starts again tomorrow' : ''}:` : tier === 'great' ? `${nWord(okN, 'aim')} met${now && sk ? `, and the streak's alive: ${ic('flame', true)}<b>${nWord(sk, 'day')}</b>` : ''}.` : `${nWord(okN, 'aim')} met.${now ? (sk ? ` Streak: ${ic('flame', true)}<b>${sk}</b>` : ' Under 60% of the points, so the streak starts again.') : ''}`;
   // news: levels and badges not shown yet
   const news = [];
   const up = T.lv - G().shown.lv;
@@ -14173,18 +14308,49 @@ function gmTomorrow(k) {
     if (aim < gl - (id === 'sodium' ? 0.05 : 0.5)) out.push(`${nm[id]} aim drops to <b>${id === 'sodium' ? aim.toFixed(1) : fmtN(aim)}g</b>`);
   });
   const x = gmDay(k);
-  if (out.length) return `${joinAnd(out)} to claw back the week.${x.tier === 'bad' ? ' No shop puddings. You\'ve got this.' : ''}`;
-  if (x.tier === 'bad') { const miss = x.items.filter(i => i.st === 'off' || i.st === 'bad').map(i => i.id); return miss.includes('protein') ? 'Get the protein in early: something with eggs, skyr or fish before lunch.' : miss.includes('fibre') ? 'Beans, oats or an extra veg side to get the fibre back up.' : 'Back to the plan as it stands. One good day resets the mood.'; }
+  if (out.length) return `${joinAnd(out)} to even out the week.${x.tier === 'bad' ? ' Stick to the plan as it is and it comes right.' : ''}`;
+  if (x.tier === 'bad') { const miss = x.items.filter(i => i.st === 'off' || i.st === 'bad').map(i => i.id); return miss.includes('protein') ? 'Get the protein in early: something with eggs, skyr or fish before lunch.' : miss.includes('fibre') ? 'Beans, oats or an extra veg side to get the fibre back up.' : 'Back to the plan as it stands. One good day and the week looks different.'; }
   return '';
+}
+// the morning check-in's bits left blank or unticked for a day; ones answered or skipped here drop away
+function gmGaps(k) {
+  const w = WT(), c = S.ck[k] || {}, cc = c.c || {}, y = addDays(k, -1), skip = (GM && GM.skip) || {}, out = [], am = k === todayKey() ? 'this morning' : `on ${DOWL[dayIndex(k)]} morning`;
+  if (!w.log[k] && !c.wna) { const last = lastBefore(w.log, k, v => v > 0); out.push({ id: 'w', n: 'Weight', q: `No weigh-in ${am}.`, kind: 'num', unit: w.unit, step: 0.1, ph: last ? toU(last).toFixed(1) : '', none: 'No weigh-in' }); }
+  if (!c.sl) out.push({ id: 'sl', n: 'Sleep', q: 'Last night\'s sleep isn\'t logged.', kind: 'num', unit: 'h', step: 0.25, ph: String(setAt(k).sleepGoal || 8), none: 'Skip it' });
+  if (!(y in S.alc)) out.push({ id: 'u', n: 'Alcohol the day before', q: 'No units logged for the day before.', kind: 'num', unit: 'units', step: 0.5, ph: '0', none: 'None' });
+  if (!(y in S.run)) out.push({ id: 'run', n: 'Cardio or a run the day before', q: 'Not answered yet.', kind: 'yn' });
+  if (Object.keys(S.wpd).length && !(y in S.wpd)) out.push({ id: 'wpd', n: 'WPD the day before', q: 'Not logged yet.', kind: 'num', unit: '', step: 0.5, ph: '0', none: 'Skip it' });
+  S.ckItems.forEach(it => { if (cc[it.id] !== 1) out.push({ id: `c:${it.id}`, n: it.n, q: cc[it.id] === 0 ? 'Marked as not done.' : 'Not ticked yet.', kind: 'yn' }); });
+  if (!(S.nose[k] && S.nose[k].r)) out.push({ id: 'nose', n: 'Nose', q: `No nose rating ${am}.`, kind: 'nose' });
+  return out.filter(g => !skip[g.id]);
+}
+function gmGapsHtml(k) {
+  const gs = gmGaps(k), yes = (g, v, lab) => `<button class="btn sm ${v ? 'primary' : ''}" data-a="gpyn" data-id="${g.id}" data-v="${v}">${lab}</button>`;
+  const card = g => `<div class="gmgap"><div class="gmgaph"><b>${esc(g.n)}</b><button class="btn link sm" data-a="gpskip" data-id="${g.id}">Leave it</button></div><p class="small muted">${esc(g.q)}</p>
+    ${g.kind === 'yn' ? `<div class="btnrow">${yes(g, 1, g.id === 'run' ? 'Yes, did some' : 'Did it')}${yes(g, 0, g.id === 'run' ? 'No' : 'Didn\'t')}</div>`
+      : g.kind === 'nose' ? `<div class="gmnose">${NOSE_R.map(([v, n]) => `<button class="btn sm" data-a="gpnose" data-v="${v}">${v}<small>${esc(n)}</small></button>`).join('')}</div>`
+      : `<div class="gmgapin"><label class="sr-only" for="gp-${g.id}">${esc(g.n)}</label><input id="gp-${g.id}" type="number" inputmode="decimal" step="${g.step}" min="0" placeholder="${esc(g.ph)}"><span class="small muted">${esc(g.unit)}</span><button class="btn sm primary" data-a="gpnum" data-id="${g.id}">Save</button><button class="btn sm" data-a="gpnone" data-id="${g.id}">${esc(g.none)}</button></div>`}</div>`;
+  return `<div class="gmov" role="dialog" aria-modal="true" aria-label="Before the points"><div class="gmsheet in">
+    <span class="eyebrow">${fmtDay(k)} · before the points</span>
+    <h2 class="gmh">${gs.length ? `${nWord(gs.length, 'thing')} from the check-in` : 'Check-in all filled in'}</h2>
+    <p class="gmlead">${gs.length ? 'Only what\'s still blank or unticked. Fill in what you can, leave the rest.' : 'Nothing left blank. On to the points.'}</p>
+    ${gs.map(card).join('')}
+    <button class="btn primary gmbig" data-a="gpgo">${gs.length ? 'See the points' : 'On to the points'}</button></div></div>`;
 }
 function gmRender() {
   let root = $('gm-root'); if (!root) { root = document.createElement('div'); root.id = 'gm-root'; document.body.appendChild(root); }
-  if (!GM) { root.innerHTML = ''; return; }
-  root.innerHTML = GM.t === 'aims' ? gmAimsHtml(GM.k) : gmDoneHtml(GM.k);
+  if (!GM) { root.innerHTML = ''; gmBar(false); return; }
+  gmBar(GM.t === 'aims');
+  root.innerHTML = GM.t === 'aims' ? gmAimsHtml(GM.k) : GM.t === 'gaps' ? gmGapsHtml(GM.k) : gmDoneHtml(GM.k);
   document.body.style.overflow = 'hidden';
   const sh = root.querySelector('.gmsheet'); if (sh && GM.fresh === false) sh.classList.remove('in'); GM.fresh = false;
 }
+// the phone's status bar goes plum with the aims, back after
+function gmBar(on) {
+  document.querySelectorAll('meta[name="theme-color"]').forEach(el => { if (!el.dataset.c) el.dataset.c = el.content; el.content = on ? (/dark/.test(el.media) ? '#3D1124' : '#5E1A37') : el.dataset.c; });
+}
 function gmOpen(t, k) { GM = { t, k, fresh: true }; gmRender(); syncHistory(); }
+function gmShowDone(k) { gmOpen('done', k); const x = gmDay(k); if (x.tier !== 'bad') setTimeout(() => gmCelebrate(document.querySelector('.gmring')), 350); }
 function gmClose() { if (!GM) return; const t = GM.t; GM = null; gmRender(); if (!WZ && !PM && !SH && !RV && !FS && !MR) document.body.style.overflow = ''; syncHistory(); return t; }
 // first open of a new day, once nothing else is on screen
 function gmAimsDue() {
@@ -14286,8 +14452,33 @@ Object.assign(ACT, {
   gmclose(d) {
     const k = d.k || UI.day; if (!gmOn(k)) return;
     G().d[k] = Object.assign(G().d[k] || {}, { c: 1, auto: 0, at: Date.now() }); save(); render();
-    gmOpen('done', k);
-    const x = gmDay(k); if (x.tier !== 'bad') setTimeout(() => gmCelebrate(document.querySelector('.gmring')), 350);
+    GM = { t: 'gaps', k, skip: {}, fresh: true };
+    if (!gmGaps(k).length) { GM = null; gmShowDone(k); return; }
+    gmRender(); syncHistory();
+  },
+  gpgo() { const k = GM && GM.k; if (!k) return; GM = null; gmShowDone(k); },
+  gpskip(d) { if (!GM) return; GM.skip[d.id] = 1; gmRender(); },
+  gpyn(d) {
+    if (!GM) return; const k = GM.k, v = +d.v;
+    if (d.id === 'run') S.run[addDays(k, -1)] = v;
+    else if (d.id.startsWith('c:')) { const e = S.ck[k] = S.ck[k] || { c: {} }; if (!isObj(e.c)) e.c = {}; e.c[d.id.slice(2)] = v; }
+    GM.skip[d.id] = 1; save(); render(); gmRender();
+  },
+  gpnose(d) { if (!GM) return; noseEntry(GM.k).r = +d.v; GM.skip.nose = 1; save(); render(); gmRender(); },
+  gpnum(d) {
+    if (!GM) return; const k = GM.k, y = addDays(k, -1), el = $(`gp-${d.id}`), raw = el ? el.value.trim() : '', v = +raw;
+    if (raw === '' || !(v >= 0)) { toast('Type a number first, or leave it'); return; }
+    if (d.id === 'w') { const kg = fromU(v); if (!(kg > 30 && kg < 300)) { toast('That weight looks off'); return; } WT().log[k] = +kg.toFixed(3); }
+    else if (d.id === 'sl') { if (!(v > 0 && v <= 16)) { toast('Sleep should be between 0 and 16 hours'); return; } const e = S.ck[k] = S.ck[k] || { c: {} }; e.sl = Math.round(v * 4) / 4; }
+    else if (d.id === 'u') { if (v > 150) { toast('Units should be between 0 and 150'); return; } S.alc[y] = Math.round(v * 10) / 10; logDrinks(y, S.alc[y]); }
+    else if (d.id === 'wpd') { if (v > 20) { toast('WPD should be between 0 and 20'); return; } S.wpd[y] = Math.round(v * 2) / 2; }
+    GM.skip[d.id] = 1; save(); render(); gmRender();
+  },
+  gpnone(d) {
+    if (!GM) return; const k = GM.k, y = addDays(k, -1);
+    if (d.id === 'w') { const e = S.ck[k] = S.ck[k] || { c: {} }; e.wna = 1; }
+    else if (d.id === 'u') { S.alc[y] = 0; logDrinks(y, 0); }
+    GM.skip[d.id] = 1; save(); render(); gmRender();
   },
   gmview(d) { gmOpen('done', d.k); },
   gmshut() {
