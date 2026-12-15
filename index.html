@@ -2324,6 +2324,95 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 .bacts > details.more[open] { flex-basis: 100%; order: -1; }
 .bacts > details.more:not([open]) > summary { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; background: var(--surface); }
 .bacts > div .btn { margin: 0; }
+
+/* 3.37 */
+.pchip.pgsm { border-style: dashed; }
+.pchip small { font-weight: 400; opacity: .75; }
+.pgline { margin: 8px 0 0; }
+button.pchip { cursor: pointer; font: inherit; }
+.psrc { display: grid; gap: 2px; }
+.psr { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.psr .d { font-size: 13px; color: var(--muted); }
+.psr .t b { display: block; font-size: 14.5px; }
+.psr .t small { color: var(--muted); font-size: 12.5px; }
+.psr .g { font-weight: 700; font-variant-numeric: tabular-nums; }
+.limb .limtap { display: block; width: 100%; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.rwfig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+.rwfig span { background: var(--surface-2); border-radius: 12px; padding: 8px 10px; display: grid; }
+.rwfig small { font-size: 11.5px; color: var(--muted); }
+.rwfig b { font-size: 18px; }
+.rwfig em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+.rwlist { display: grid; gap: 6px; }
+.rwr { display: grid; grid-template-columns: 34px 1fr 64px; gap: 8px; align-items: center; font-size: 13.5px; }
+.rwr .v { text-align: right; font-variant-numeric: tabular-nums; }
+.rwb { position: relative; height: 10px; border-radius: 6px; background: var(--surface-2); overflow: visible; }
+.rwb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--ink); opacity: .55; }
+.rwb i.now { background: var(--accent); opacity: 1; }
+.rwb i.next { background: transparent; border: 1.5px dashed var(--muted); opacity: .8; }
+.rwr.over .rwb i { background: var(--warn); opacity: 1; }
+.rwr.over .v { color: var(--warn); font-weight: 700; }
+.rwb em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .5; }
+.filtc .btnrow { margin-top: 10px; }
+.gmnext { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); text-align: left; }
+.gmnext .gmaim.nx { opacity: .7; }
+.gmnext .gmaim.nx .gmart { filter: grayscale(1); opacity: .6; }
+.gmnext .gmaim.nx b { font-weight: 600; }
+.gmlost { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.trbar { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; margin: 6px 0 6px; }
+.trbar i { display: block; }
+.trbar .s-ok { background: var(--st-ok); } .trbar .s-mid { background: var(--st-mid); } .trbar .s-off { background: var(--st-off); }
+.trbarl { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.trbarl b { color: var(--ink); margin: 0 3px 0 4px; }
+.trtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.trtile { display: grid; gap: 4px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 9px; font: inherit; color: inherit; cursor: pointer; }
+.trtile.open { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.trtile .tth { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.trtile .tth b { font-weight: 700; line-height: 1.15; }
+.trtile .ttv { font-family: var(--f-display); font-size: 24px; font-weight: 800; line-height: 1; }
+.trtile .ttv small { font-family: var(--f-body); font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.ttsv { width: 100%; height: 46px; display: block; }
+.ttsv.none { height: 46px; background: var(--surface-2); border-radius: 8px; opacity: .5; }
+.ttsv .tz { fill: var(--zone); opacity: .55; }
+.ttsv .tm { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: .55; vector-effect: non-scaling-stroke; }
+.ttsv .td { fill: var(--muted); opacity: .7; }
+.ttsv .tl { fill: var(--ink); }
+.ttsv .tt { fill: none; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ttsv .tt.t-ok { stroke: var(--st-ok); } .ttsv .tt.t-mid { stroke: var(--st-mid); } .ttsv .tt.t-off { stroke: var(--st-off); }
+.trtile .ttd { font-size: 12px; color: var(--muted); }
+.trtile .ttd.t-ok { color: var(--leaf); } .trtile .ttd.t-off { color: var(--bad, #C2402F); }
+.trtkey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 0 0; }
+.trtkey .k { display: inline-block; width: 14px; height: 8px; border-radius: 2px; margin-left: 6px; }
+.trtkey .k.z { background: var(--zone); } .trtkey .k.m { height: 2px; background: var(--muted); } .trtkey .k.t { height: 3px; background: linear-gradient(90deg, var(--st-ok), var(--st-mid), var(--st-off)); }
+.trhead.nob { cursor: default; }
+.ptbtn { margin-left: 0; }
+.nsplist { display: grid; gap: 2px; }
+.nsprow { display: grid; grid-template-columns: 1fr 70px 26px 18px; gap: 8px; align-items: center; width: 100%; background: none; border: 0; padding: 7px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; border-bottom: 1px solid var(--line); }
+.nsprow .t { font-size: 14px; }
+.nsprow .b { height: 8px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.nsprow .b i { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.nsprow .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nsprow .chev { width: 16px; height: 16px; transition: transform .2s; }
+.nsp.open .nsprow .chev { transform: rotate(180deg); }
+.nsdet { padding: 8px 2px 10px; font-size: 13.5px; display: grid; gap: 6px; }
+.nsdet p { margin: 0; }
+.nstip { color: var(--muted); }
+.nwd { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.nwd span { border-radius: 8px; padding: 5px 0; text-align: center; background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), var(--surface-2)); display: grid; }
+.nwd small { font-size: 11px; opacity: .85; }
+.nwd b { font-size: 12.5px; }
+.nwd span[style*="--a:0."] b, .nwd span[style*="--a:0"] b { color: inherit; }
+.nspair { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; }
+.nspair li { display: flex; justify-content: space-between; gap: 8px; }
+.nspair li span { color: var(--muted); white-space: nowrap; }
+.ptlist { display: grid; gap: 8px; text-align: left; width: 100%; max-width: 420px; margin: 0 auto; }
+.ptr { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; align-items: baseline; background: var(--surface); border-radius: 12px; padding: 9px 12px; }
+.ptr > span { grid-column: 1 / 3; font-size: 14px; }
+.ptr .sdot + span { grid-column: 2 / 3; }
+.ptr > span small { color: var(--muted); font-size: 12px; }
+.ptr b { grid-column: 3; grid-row: 1; font-size: 18px; text-align: right; }
+.ptr > small { grid-column: 1 / 4; color: var(--muted); font-size: 12px; }
+.ptr.base { background: transparent; border: 1px dashed var(--line); }
+.pttry { text-align: left; max-width: 420px; margin: 0 auto; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -2350,7 +2439,7 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 <div id="fx" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.TP_VERSION = '3.36.0';</script>
+<script>window.TP_VERSION = '3.37.0';</script>
 <script>
 /* Thirty Plants: ingredient, plant and recipe data.
    Nutrition is per 100g (dry weight for pasta, rice and grains; drained weight for tinned pulses).
@@ -4531,8 +4620,21 @@ function cookedFrom(from, keep) {
   return n;
 }
 // check items that share a group count as one habit: a yes to any of them is a yes for the day
-const CK_DEF = () => [{ id: 'rinse', n: 'Nasal rinse this morning', g: 'rinse' }, { id: 'rinsepm', n: 'Nasal rinse last night', g: 'rinse' }, { id: 'steroid', n: 'Steroid spray last night' }, { id: 'skin', n: 'Skincare last night' }, { id: 'vitd', n: 'Vitamin D yesterday' }];
+const CK_DEF = () => [{ id: 'rinse', n: 'Nasal rinse this morning', g: 'rinse' }, { id: 'rinsepm', n: 'Nasal rinse last night', g: 'rinse' }, { id: 'steroid', n: 'Steroid spray last night' }, { id: 'skin', n: 'Retinol last night' }, { id: 'moist', n: 'Moisturiser yesterday', lvl: 'most' }, { id: 'vitd', n: 'Vitamin D yesterday' }];
 const CK_GROUPS = { rinse: 'Nasal rinse' };
+/* 3.37: grams of each plant in a logged food (from a code). One entry with enough of a plant (5g, or 1g of a herb
+   or spice) counts it in full; smaller amounts add up over the week and count once the week's total gets there */
+const pgMin = x => (PLANTS[x] && PLANTS[x][1] < 1 ? 1 : 5);
+const fmtGr = g => `${g < 10 ? Math.round(g * 10) / 10 : Math.round(g)}g`;
+function pgClean(pg) { if (!isObj(pg)) return null; const o = {}; Object.keys(pg).forEach(x => { const g = +pg[x]; if (PLANTS[x] && Number.isFinite(g) && g > 0 && g <= 2000) o[x] = Math.round(g * 10) / 10; }); return Object.keys(o).length ? o : null; }
+function pgSum(list) { const o = {}; list.forEach(e => { if (e && isObj(e.pg)) Object.keys(e.pg).forEach(x => { o[x] = (o[x] || 0) + (+e.pg[x] || 0); }); }); return pgClean(o); }
+// an entry's plants: those that count in full on their own, and the small amounts that wait for the week's total
+function plSplit(e) {
+  const pg = e && isObj(e.pg) ? e.pg : {}, pl = e && Array.isArray(e.pl) ? e.pl : [], full = [], small = {};
+  pl.forEach(x => { if (!PLANTS[x] || full.includes(x)) return; if (pg[x] !== undefined && +pg[x] < pgMin(x)) small[x] = +pg[x]; else full.push(x); });
+  Object.keys(pg).forEach(x => { if (!PLANTS[x] || pl.includes(x)) return; if (+pg[x] >= pgMin(x)) full.push(x); else small[x] = +pg[x]; });
+  return { full, small };
+}
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const WPD_HIST = '2025-11-17|04222242222-24242422622224-22242-4242444-266444442624424422444624442262242642424222824222044424244222062446226446624244426422624224262-2442462222064-26-44226446242222242224422-64082842428464222624442404464444628464646343543272260422424246424444646244444234426242424212242244424444222002----2-2244-4-2a2224444422422642424444224222';
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -4548,6 +4650,7 @@ function itsItem(o) {
   ITS_NUM.forEach(([f]) => { if (f !== 'k' && o[f] !== undefined && o[f] !== null && Number.isFinite(+o[f])) x[f] = +o[f]; });
   if (o.g !== undefined && Number.isFinite(+o.g) && +o.g >= 0 && +o.g < 10000) x.g = Math.round(+o.g * 10) / 10;
   if (Array.isArray(o.pl) && o.pl.length) x.pl = o.pl.filter(q => PLANTS[q]);
+  { const pgc = pgClean(o.pg); if (pgc) x.pg = pgc; }
   ['fe', 'rm', 'oi'].forEach(f => { if (o[f]) x[f] = true; });
   if (o.dy !== undefined) x.dy = !!o.dy;
   if (isObj(o.w) && +o.w.g > 0) { const w = { g: +o.w.g }; ITS_NUM.forEach(([f]) => { if (Number.isFinite(+o.w[f]) && o.w[f] !== undefined && o.w[f] !== null) w[f] = +o.w[f]; }); x.w = w; }
@@ -4565,9 +4668,11 @@ function itsTot(its) {
 // set one item's grams: everything on it moves in proportion, from the figures at its first weight
 function itsSet(o, g) {
   if (!o.w) { if (!(+o.g > 0)) return false; o.w = { g: +o.g }; ITS_NUM.forEach(([f]) => { if (o[f] !== undefined) o.w[f] = +o[f]; }); }
+  if (isObj(o.pg) && !o.w.pg && +o.g > 0) { const b = o.w.g / +o.g; o.w.pg = {}; Object.keys(o.pg).forEach(x => { o.w.pg[x] = o.pg[x] * b; }); }
   const r = Math.max(0, +g || 0) / o.w.g;
   o.g = Math.round(Math.max(0, +g || 0) * 10) / 10;
   ITS_NUM.forEach(([f, dp]) => { if (o.w[f] !== undefined) o[f] = +(o.w[f] * r).toFixed(dp); });
+  if (o.w.pg) { o.pg = {}; Object.keys(o.w.pg).forEach(x => { o.pg[x] = Math.round(o.w.pg[x] * r * 10) / 10; }); }
   return true;
 }
 // an item with no weight just scales its figures
@@ -4578,6 +4683,7 @@ function itsApply() {
   SH.k = tt.k; SH.p = tt.p !== undefined ? tt.p : SH.p;
   ['f', 'sa', 'fs', 'sf'].forEach(f => { if (tt[f] !== undefined) SH[f] = tt[f]; });
   SH.g = tt.g || ''; XK0 = +SH.k || null;
+  if (SH.its.some(o => o.pg)) SH.pg = pgSum(SH.its);
 }
 function itsBox() {
   const tt = itsTot(SH.its);
@@ -4591,9 +4697,9 @@ function mendDay(d) {
   if (!isObj(d)) return null;
   ['sl', 'cu', 'done'].forEach(f => { if (!isObj(d[f])) d[f] = {}; });
   Object.keys(d.sl).forEach(s => { const v = d.sl[s]; if (typeof v !== 'string' || (v[0] !== '@' && !R[v])) delete d.sl[s]; });
-  Object.keys(d.cu).forEach(s => { if (!isObj(d.cu[s])) delete d.cu[s]; });
+  Object.keys(d.cu).forEach(s => { if (!isObj(d.cu[s])) { delete d.cu[s]; return; } const c = d.cu[s]; if (c.pg !== undefined) { const pgc = pgClean(c.pg); if (pgc) c.pg = pgc; else delete c.pg; } });
   d.x = (Array.isArray(d.x) ? d.x : []).filter(isObj);
-  d.x.forEach(x => { x.n = typeof x.n === 'string' && x.n ? x.n : 'Extra'; ['k', 'p'].forEach(f => { x[f] = Number.isFinite(+x[f]) ? +x[f] : 0; }); x.pl = (Array.isArray(x.pl) ? x.pl : []).filter(p => PLANTS[p]); amtOk(x); });
+  d.x.forEach(x => { x.n = typeof x.n === 'string' && x.n ? x.n : 'Extra'; ['k', 'p'].forEach(f => { x[f] = Number.isFinite(+x[f]) ? +x[f] : 0; }); x.pl = (Array.isArray(x.pl) ? x.pl : []).filter(p => PLANTS[p]); if (x.pg !== undefined) { const pgc = pgClean(x.pg); if (pgc) x.pg = pgc; else delete x.pg; } amtOk(x); });
   if (d.t !== null && d.t !== undefined && !(+d.t > 0)) d.t = null;
   if (d.out !== undefined && !isObj(d.out)) delete d.out;
   // drinks already taken off this day, by the night they came from, fixed once a later change could have moved them
@@ -4614,13 +4720,14 @@ function foodPut(st, x, day) {
   if (x.fe) e.fe = true;
   Object.assign(e, mfOut(x));
   if (Array.isArray(x.pl) && x.pl.length) e.pl = x.pl.filter(q => PLANTS[q]);
+  { const pgc = pgClean(x.pg); if (pgc) e.pg = pgc; }
   ['na', 'sa', 'fs', 'sf', 'f'].forEach(f => { if (x[f] !== undefined && x[f] !== null && Number.isFinite(+x[f])) e[f] = +x[f]; });
   if (+x.g > 0) { e.g = +x.g; if (x.u === 'ml') e.u = 'ml'; }
   if (Array.isArray(x.its) && x.its.length > 1) e.its = itsClean(x.its);
   e.used = (prev.used || 0) + 1; e.last = day && (!prev.last || day >= prev.last) ? day : prev.last || day || todayKey();
   st.foods[key] = e;
 }
-const foodCopy = e => { const x = Object.assign({ n: e.n, k: e.k, p: e.p, pl: (e.pl || []).slice() }, mfOut(e)); if (e.fe) x.fe = true; ['na', 'sa', 'fs', 'sf', 'f', 'g', 'u'].forEach(f => { if (e[f] !== undefined) x[f] = e[f]; }); const it = itsCopy(e.its); if (it) x.its = it; return x; };
+const foodCopy = e => { const x = Object.assign({ n: e.n, k: e.k, p: e.p, pl: (e.pl || []).slice() }, mfOut(e)); if (e.pg) x.pg = Object.assign({}, e.pg); if (e.fe) x.fe = true; ['na', 'sa', 'fs', 'sf', 'f', 'g', 'u'].forEach(f => { if (e[f] !== undefined) x[f] = e[f]; }); const it = itsCopy(e.its); if (it) x.its = it; return x; };
 // a saved food or logged entry with its amount, as a lookup the grams box can scale
 function amtItem(e) {
   if (!(+e.g > 0) || (Array.isArray(e.its) && e.its.length > 1)) return null;
@@ -4746,6 +4853,14 @@ function normalise(s) {
     s.ckItems.forEach(x => { if ((x.id === 'vitd' || x.id === 'skin') && !x.lvl) x.lvl = 'most'; });
     s.ckv = 4;
   }
+  if (s.ckv < 5) { // v3.37: skincare splits in two. What was logged as skincare is the retinol; the moisturiser starts fresh
+    const sk = s.ckItems.find(x => x.id === 'skin'); if (sk && /^skincare last night$/i.test(sk.n)) sk.n = 'Retinol last night';
+    if (!s.ckItems.some(x => x.id === 'moist')) s.ckItems.splice(sk ? s.ckItems.indexOf(sk) + 1 : s.ckItems.length, 0, { id: 'moist', n: 'Moisturiser yesterday', lvl: 'most' });
+    s.ckv = 5;
+  }
+  // v3.37: the air purifier's filter, cleaned every two weeks: from the day this version went on, then from each clean
+  s.filt = isObj(s.filt) ? s.filt : {}; if (!DAY_KEY.test(s.filt.from || '')) s.filt.from = todayKey();
+  ['done', 'snz'].forEach(f => { if (s.filt[f] !== undefined && !DAY_KEY.test(s.filt[f])) delete s.filt[f]; });
   s.ckItems.forEach(x => { if (x.lvl !== 'most') delete x.lvl; });
   s.alc = s.alc && typeof s.alc === 'object' ? s.alc : {}; // units drunk, by the day they were drunk
   s.run = s.run && typeof s.run === 'object' ? s.run : {}; // 1 = ran or did cardio that day
@@ -5113,7 +5228,7 @@ function dayCalcCore(k, carry, fc) {
   const loNa = hasMeals ? (+st.loSalt || 0) * TSP_SALT * LOSALT_NA / 100 : 0;
   let planNa = (latteGone ? 0 : latteNa) + loNa, eatNa = (d.done.latte ? latteNa : 0), planFS = 0, eatFS = 0, planSF = latteGone ? 0 : latteSF, eatSF = d.done.latte ? latteSF : 0;
   let planSFd = planSF, eatSFd = eatSF; // the latte is all milk
-  const plants = new Set(), plantsEaten = new Set(), colours = new Set(), fermSrc = [], own = { red: [], oily: [] }; let loG = 0;
+  const plants = new Set(), plantsEaten = new Set(), colours = new Set(), fermSrc = [], own = { red: [], oily: [] }, pgPlan = {}, pgEat = {}; let loG = 0;
   for (const s of SLOTS) {
     const o = out[s];
     if (o.kind === 'recipe') { if (!o.gone) o.r.items.forEach(it => { if (it.i === 'losalt') loG += it.g * o.m; }); o.k = o.r.k * o.m; o.p = o.r.p * o.m; o.f = o.r.f * o.m; o.na = o.r.na * o.m; o.fs = o.r.fs * o.m; o.sf = o.r.sf * o.m; o.sfd = rSFd(o.r) * o.m; o.ferm = isFerm(o.r, o.m); }
@@ -5127,7 +5242,7 @@ function dayCalcCore(k, carry, fc) {
     if (o.kind === 'custom') { // a meal out or from a photo can carry its own plants, fermented, red meat and oily fish
       if (o.c.fe) { fermPlan = true; fermSrc.push(o.c.n); if (o.done) fermEat = true; }
       if (o.c.rm) own.red.push({ n: o.c.n, s, done: !!o.done }); if (o.c.oi) own.oily.push({ n: o.c.n, s, done: !!o.done });
-      (Array.isArray(o.c.pl) ? o.c.pl : []).forEach(x => { if (!PLANTS[x]) return; plants.add(x); if (o.done) plantsEaten.add(x); if (PLANTS[x][2]) colours.add(CG(PLANTS[x][2])); });
+      { const sp = plSplit(o.c); sp.full.forEach(x => { plants.add(x); if (o.done) plantsEaten.add(x); if (PLANTS[x][2]) colours.add(CG(PLANTS[x][2])); }); Object.keys(sp.small).forEach(x => { pgPlan[x] = (pgPlan[x] || 0) + sp.small[x]; if (o.done) pgEat[x] = (pgEat[x] || 0) + sp.small[x]; }); }
     }
   }
   d.x.forEach((x, xi) => {
@@ -5136,9 +5251,9 @@ function dayCalcCore(k, carry, fc) {
     planF += xf; eatF += xf; planNa += xna; eatNa += xna; planFS += xfs; eatFS += xfs; planSF += xsf; eatSF += xsf; const xd = Math.min(xsf, sfDairyOf(x)); planSFd += xd; eatSFd += xd;
     if (x.fe) { fermPlan = true; fermEat = true; fermSrc.push(x.n); }
     if (x.rm) own.red.push({ n: x.n, i: xi, done: true }); if (x.oi) own.oily.push({ n: x.n, i: xi, done: true });
-    (x.pl || []).forEach(p => { if (!PLANTS[p]) return; plants.add(p); plantsEaten.add(p); if (PLANTS[p][2]) colours.add(CG(PLANTS[p][2])); });
+    { const sp = plSplit(x); sp.full.forEach(p => { plants.add(p); plantsEaten.add(p); if (PLANTS[p][2]) colours.add(CG(PLANTS[p][2])); }); Object.keys(sp.small).forEach(p => { pgPlan[p] = (pgPlan[p] || 0) + sp.small[p]; pgEat[p] = (pgEat[p] || 0) + sp.small[p]; }); }
   });
-  return { loG, k, T, B, share, carry: carry || 0, carryFrom: fc && fc.src[k] ? fc.src[k] : [], carryOut: fc && fc.out[k] ? fc.out[k] : null, night, dK, custom: !!d.t, latte, latteP, latteGone, slots: out, planK, planP, eatK, eatP, planF, eatF, planNa, eatNa, loNa, latteNa, planFS, eatFS, planSF: sfCnt(planSF, planSFd), eatSF: sfCnt(eatSF, eatSFd), planSFall: planSF, eatSFall: eatSF, planSFd, eatSFd, fermPlan, fermEat, fermSrc, own, plants, plantsEaten, colours, hasPlan: SLOTS.some(s => out[s].kind !== 'empty') };
+  return { loG, k, T, B, share, carry: carry || 0, carryFrom: fc && fc.src[k] ? fc.src[k] : [], carryOut: fc && fc.out[k] ? fc.out[k] : null, night, dK, custom: !!d.t, latte, latteP, latteGone, slots: out, planK, planP, eatK, eatP, planF, eatF, planNa, eatNa, loNa, latteNa, planFS, eatFS, planSF: sfCnt(planSF, planSFd), eatSF: sfCnt(eatSF, eatSFd), planSFall: planSF, eatSFall: eatSF, planSFd, eatSFd, fermPlan, fermEat, fermSrc, own, plants, plantsEaten, colours, pgPlan, pgEat, hasPlan: SLOTS.some(s => out[s].kind !== 'empty') };
 }
 // the recipe a box is sized on: an amount changed on Prep with "keep the calories" off ('@k:<ingredient>') adds its
 // calories rather than shrinking the portion, so sizing leaves that change out
@@ -5162,7 +5277,12 @@ function weekCalc(st) {
     if (c.hasPlan) { k += c.planK; p += c.planP; fb += c.planF; na += c.planNa; fs += c.planFS; sf += c.planSF; n++; const ss = setAt(c.k); if (c.planNa > ss.naMax + 0.05) naOver++; if (c.planFS > ss.fsMax + 0.5) fsOver++; if (c.planSF > ss.sfLim + 0.5) sfOver++; }
   });
   const drinks = dc.reduce((a, c) => a + c.dK, 0), nights = dc.filter(c => c.night).length;
-  return { days, dc, plan, eat, ptsPlan: ptsOf(plan), ptsEat: ptsOf(eat), oilyP, oilyE, redP, redE, fermDays, fermEatDays, cols, avgK: n ? k / n : 0, avgP: n ? p / n : 0, avgF: n ? fb / n : 0, avgNa: n ? na / n : 0, avgFS: n ? fs / n : 0, avgSF: n ? sf / n : 0, naOver, fsOver, sfOver, planned: n, drinks, nights };
+  // 3.37: small amounts of a plant from across the week, counted once they add up
+  const pgWk = {}, pgEatWk = {};
+  dc.forEach(c => { Object.keys(c.pgPlan || {}).forEach(x => { pgWk[x] = (pgWk[x] || 0) + c.pgPlan[x]; }); Object.keys(c.pgEat || {}).forEach(x => { pgEatWk[x] = (pgEatWk[x] || 0) + c.pgEat[x]; }); });
+  Object.keys(pgWk).forEach(x => { if (pgWk[x] >= pgMin(x) - 1e-9) { plan.add(x); if (PLANTS[x][2]) cols.add(CG(PLANTS[x][2])); } });
+  Object.keys(pgEatWk).forEach(x => { if (pgEatWk[x] >= pgMin(x) - 1e-9) eat.add(x); });
+  return { days, dc, plan, eat, pgWk, pgEatWk, ptsPlan: ptsOf(plan), ptsEat: ptsOf(eat), oilyP, oilyE, redP, redE, fermDays, fermEatDays, cols, avgK: n ? k / n : 0, avgP: n ? p / n : 0, avgF: n ? fb / n : 0, avgNa: n ? na / n : 0, avgFS: n ? fs / n : 0, avgSF: n ? sf / n : 0, naOver, fsOver, sfOver, planned: n, drinks, nights };
 }
 
 /* ───────────── batches ───────────── */
@@ -5621,6 +5741,7 @@ function ingRows(list, totLabel, chk, I = ING, era = null, extra = '', rid) {
 
 /* ───────────── icons ───────────── */
 const P = {
+  fan: '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7 2 0 2.5 3 0 5l-4 2"/><path d="M14 12c4 0 7 1 7 4 0 2-3 2.5-5 0l-2-4"/><path d="M12 14c0 4-1 7-4 7-2 0-2.5-3 0-5l4-2"/><path d="M10 12c-4 0-7-1-7-4 0-2 3-2.5 5 0l2 4"/>',
   move: '<path d="M4 12h11M11 7l5 5-5 5"/><path d="M20 5v14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', left: '<path d="M15 5l-7 7 7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
   gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -5885,8 +6006,15 @@ function vToday() {
   const tiles = `<div class="tiles"><button class="tile ${wc.ptsEat >= g ? 'good' : ''}" data-a="tab" data-v="week"><span class="v">${fmtPts(wc.ptsEat)}<small>/${g}</small></span><span class="l">Plants eaten</span></button>
     <button class="tile ${wc.oilyE >= set.oilyGoal ? 'good' : ''}" data-a="tab" data-v="week"><span class="v">${wc.oilyE}<small>/${set.oilyGoal}</small></span><span class="l">Oily fish</span></button>
     <button class="tile ${wc.fermEatDays >= 6 ? 'good' : wc.fermEatDays >= 4 ? 'mid' : ''}" data-a="tab" data-v="week"><span class="v">${wc.fermEatDays}<small>/7</small></span><span class="l">Fermented days</span></button></div>`;
-  return `${weekNav(st)}<div class="strip">${strip}</div>${k === tk ? ckToday(tk) + mrCard() + todayPrompts() : ''}<div class="meals">${rows.join('')}</div>${fitBar(k, c)}${mkupBar(k, c)}<div class="extras">${extras}<button class="btn link" data-a="xadd">${ic('plus')}Log something else</button></div>
+  return `${weekNav(st)}<div class="strip">${strip}</div>${k === tk ? ckToday(tk) + filtCard(tk) + mrCard() + todayPrompts() : ''}<div class="meals">${rows.join('')}</div>${fitBar(k, c)}${mkupBar(k, c)}<div class="extras">${extras}<button class="btn link" data-a="xadd">${ic('plus')}Log something else</button></div>
     <h2 class="secttl">${k === tk ? 'Today so far' : `${DOWL[dayIndex(k)]} so far`}</h2>${hero}${gmStrip(k)}${todayRows(k, c)}${fxCard(k)}${spareCard(k)}${tiles}${gmDoneCard(k)}${wrap}`;
+}
+/* 3.37: the air purifier's filter, every two weeks */
+const FILT_DAYS = 14;
+const filtDue = () => addDays((S.filt && (S.filt.done || S.filt.from)) || todayKey(), FILT_DAYS);
+function filtCard(tk) {
+  if (!S.filt) return ''; const due = filtDue(); if (tk < due || (S.filt.snz || '') >= tk) return '';
+  return `<section class="ckbox filtc"><div class="ckbh"><span class="ckbi" aria-hidden="true">${ic('fan')}</span><span><b>Clean the air purifier filter</b><small>${due === tk ? 'Due today' : `Due since ${fmtDay(due)}`} · every 2 weeks</small></span></div><div class="btnrow"><button class="btn primary sm" data-a="filtdone">Done</button><button class="btn ghost sm" data-a="filtsnz">Tomorrow</button></div></section>`;
 }
 /* 3.33: the morning check-in, from Today: done, or a nudge to do it */
 function ckToday(tk) {
@@ -6052,7 +6180,7 @@ function vWeekPlan() {
       <div class="row"><span>Sugar, salt, fat</span><span>${fmtFS(wc.avgFS)} added sugar · ${fmtNa(wc.avgNa)} sodium · ${fmtN(wc.avgSF)}g sat fat a day${wc.naOver ? ` · ${wc.naOver} day${wc.naOver > 1 ? 's' : ''} over on sodium` : ''}${wc.sfOver ? ` · ${wc.sfOver} over on sat fat` : ''}${wc.fsOver ? ` · ${wc.fsOver} over on sugar` : ''}</span></div>
       ${wc.nights ? `<div class="row"><span>Drinks</span><span>${fmtN(wc.drinks)} kcal over ${wc.nights} night${wc.nights > 1 ? 's' : ''} out</span></div>` : ''}
       <div class="row"><span>Fermented</span><span>${wc.fermDays} planned · ${wc.fermEatDays} eaten</span></div>
-      <div><div class="eyebrow" style="margin-top:4px">Plants in this plan · green outline once eaten</div><div class="plantgrid">${pl.map(x => `<span class="pchip ${PLANTS[x][1] < 1 ? 'q' : ''} ${wc.eat.has(x) ? 'eaten' : ''}">${PLANTS[x][2] ? `<i class="c-${PLANTS[x][2]}"></i>` : ''}${esc(PLANTS[x][0])}${PLANTS[x][1] < 1 ? ' ¼' : ''}</span>`).join('')}</div></div></div>`;
+      <div><div class="eyebrow" style="margin-top:4px">Plants in this plan · green outline once eaten</div><div class="plantgrid">${pl.map(x => plantChipB(x, st, wc.eat.has(x) ? 'eaten' : '')).join('')}</div><p class="small muted" style="margin:6px 0 0">Tap a plant to see what it's in and how much.</p></div></div>`;
   })() : '';
   const sum = `<section class="wsum"><div class="wsum-top"><div style="width:76px;height:76px;flex:none">${ringSvg('wkring', 76, 31, 9, wc.ptsEat / g, wc.ptsPlan / g, 'var(--surface-2)', 'var(--leaf)')}</div>
       <div><div class="eyebrow">Plant points planned</div><div class="big">${fmtPts(wc.ptsPlan)}<small> / ${g}</small></div><div class="small muted">${fmtPts(wc.ptsEat)} eaten so far</div></div></div>
@@ -6165,7 +6293,7 @@ const adjTag = x => (x.adj ? `<small class="adjt"> · usual ${x.u}g</small>` : '
 // 3.27.1 sugar, sodium and sat fat: eaten so far as the bar, the day's plan as the faint part behind it, the limit as
 // the full width. Orange once the plan goes over the limit
 function limBars(c, dg) {
-  const one = (lab, e, pl, lim, over, f, m, key) => `<div class="${over ? 'over' : ''}${f(e).replace(/g$/, '') > lim ? ' eatover' : ''}"><div class="minilbl"><span>${lab}${m} <small>${f(pl)} planned</small></span><b>${f(e).replace(/g$/, '')}<span class="muted"> / ${lim}g</span></b></div><div class="bar lim">${barI('plan', key + 'P', pl / Math.max(0.1, lim))}${barI('eat', key + 'E', e / Math.max(0.1, lim))}</div></div>`;
+  const one = (lab, e, pl, lim, over, f, m, key) => `<button class="limtap ${over ? 'over' : ''}${f(e).replace(/g$/, '') > lim ? ' eatover' : ''}" data-a="restwk" data-v="${key}" aria-label="${lab}: tap for the rest of the week"><div class="minilbl"><span>${lab}${m} <small>${f(pl)} planned${over ? ' · tap for the week' : ''}</small></span><b>${f(e).replace(/g$/, '')}<span class="muted"> / ${lim}g</span></b></div><div class="bar lim">${barI('plan', key + 'P', pl / Math.max(0.1, lim))}${barI('eat', key + 'E', e / Math.max(0.1, lim))}</div></button>`;
   return `<div class="limb" aria-label="Sugar, sodium and saturated fat: eaten so far against the limit, with what's planned for the day">${one('Sugar', c.eatFS, c.planFS, dg.sugar.g, c.planFS > dg.sugar.g, fmtFS, adjMark(dg.sugar), 'su')}${one('Sodium', c.eatNa, c.planNa, dg.sodium.g, Math.round(c.planNa * 10) / 10 > dg.sodium.g, fmtNa, adjMark(dg.sodium), 'na')}${one('Sat fat', c.eatSF, c.planSF, dg.satfat.g, Math.round(c.planSF) > dg.satfat.g, v => `${fmtN(v)}g`, adjMark(dg.satfat), 'sf')}</div>`;
 }
 const adjMark = x => (x.adj ? `<sup class="adjm" aria-label="adjusted for the week, usually ${x.u}g">${x.up ? '↑' : '↓'}</sup>` : '');
@@ -6528,6 +6656,7 @@ const trPartial = (m, w) => { const f = m.first(); if (w === 'wk' || f === '9999
    Only for the current week; older weeks keep just their totals */
 const TRWK = ['plants', 'colours', 'ferm', 'fish', 'red'];
 const plantSort = a => a.sort((x, y) => (PLANTS[y][1] - PLANTS[x][1]) || COLOURS.indexOf(PLANTS[x][2]) - COLOURS.indexOf(PLANTS[y][2]) || PLANTS[x][0].localeCompare(PLANTS[y][0]));
+const plantChipB = (x, st, extra) => `<button class="pchip ${PLANTS[x][1] < 1 ? 'q' : ''} ${extra || ''}" data-a="plantsrc" data-v="${x}" data-st="${st}">${PLANTS[x][2] ? `<i class="c-${PLANTS[x][2]}"></i>` : ''}${esc(PLANTS[x][0])}${PLANTS[x][1] < 1 ? ' ¼' : ''}</button>`;
 const plantChip = x => `<span class="pchip ${PLANTS[x][1] < 1 ? 'q' : ''}">${PLANTS[x][2] ? `<i class="c-${PLANTS[x][2]}"></i>` : ''}${esc(PLANTS[x][0])}${PLANTS[x][1] < 1 ? ' ¼' : ''}</span>`;
 // the fermented ingredients that make a meal count, unless the name already says so: [label, words that give it away]
 const FERM_LAB = { fage0: ['Greek yoghurt', 'yoghurt', 'fage'], fagepot: ['Greek yoghurt', 'yoghurt', 'fage'], liveyog: ['live yoghurt', 'yoghurt'], skyr: ['skyr'], kefir: ['kefir'], biokefir: ['kefir'], kimchi: ['kimchi'], kraut: ['sauerkraut', 'kraut'], kombucha: ['kombucha'], kombuchacan: ['kombucha'], miso: ['miso'] };
@@ -6550,9 +6679,11 @@ function trWeekList(m) {
   const when = (done, k) => (done ? tag('ok', 'Eaten') : k < tk ? tag('warn', 'Not ticked') : tag('none', k === tk ? 'Today' : 'To come'));
   if (m.id === 'plants') {
     const eat = plantSort([...wc.eat]), rest = plantSort([...wc.plan].filter(x => !wc.eat.has(x)));
-    const part = (h, a) => (a.length ? `<div><h4 class="trwk-h">${h}<span>${a.length} plant${a.length === 1 ? '' : 's'} · ${fmtPts(ptsOf(new Set(a)))} pts</span></h4><div class="plantgrid">${a.map(plantChip).join('')}</div></div>` : '');
+    const part = (h, a) => (a.length ? `<div><h4 class="trwk-h">${h}<span>${a.length} plant${a.length === 1 ? '' : 's'} · ${fmtPts(ptsOf(new Set(a)))} pts</span></h4><div class="plantgrid">${a.map(x => plantChipB(x, cur)).join('')}</div></div>` : '');
+    const adding = plantSort(Object.keys(wc.pgWk || {}).filter(x => !wc.plan.has(x)));
+    const addHtml = adding.length ? `<div><h4 class="trwk-h">Adding up<span>small amounts, not counted yet</span></h4><div class="plantgrid">${adding.map(x => `<button class="pchip pgsm" data-a="plantsrc" data-v="${x}" data-st="${cur}">${PLANTS[x][2] ? `<i class="c-${PLANTS[x][2]}"></i>` : ''}${esc(PLANTS[x][0])} <small>${fmtGr(wc.pgWk[x])} of ${pgMin(x)}g</small></button>`).join('')}</div></div>` : '';
     const lead = `${wc.plan.size} different plants for <b>${fmtPts(wc.ptsPlan)} points</b> against your ${set.plantGoal}${eat.length ? `, and ${fmtPts(wc.ptsEat)} of those points are already eaten` : ''}.${wc.planned < 7 ? ` That's from ${wc.planned} planned day${wc.planned === 1 ? '' : 's'}.` : ''}`;
-    return wrap(lead, `${part('Eaten so far', eat)}${part(eat.length ? 'Rest of the plan' : "In this week's plan", rest)}`);
+    return wrap(lead, `${part('Eaten so far', eat)}${part(eat.length ? 'Rest of the plan' : "In this week's plan", rest)}${addHtml}<p class="small muted" style="margin:0">Tap a plant to see what it came in.</p>`);
   }
   if (m.id === 'colours') {
     const by = {};
@@ -6826,7 +6957,7 @@ function trInsight(rows, win) {
 }
 function vTrends() {
   const L = MCACHE || (MCACHE = metrics()), win = UI.twin || 'wk';
-  const head = `<div class="rhead prhead"><button class="btn sm ghost" data-a="appmode" data-v="weight">${ic('ckin')}Check in</button><button class="btn sm rvbtn" data-a="review">${ic('week')}Review a week</button></div>`;
+  const head = `<div class="rhead prhead"><button class="btn sm ghost" data-a="appmode" data-v="weight">${ic('ckin')}Check in</button><button class="btn sm rvbtn" data-a="review">${ic('week')}Review a week</button><button class="btn sm ptbtn" data-a="ptopen">${ic('star')}Your patterns</button></div>`;
   const tabs = `<div class="seg trwin" role="group" aria-label="Time frame">${TWINS.map(([v, l]) => `<button data-a="twin" data-v="${v}" aria-pressed="${win === v}">${l}</button>`).join('')}</div>`;
   let rows, story;
   if (win === 'wk') {
@@ -6839,18 +6970,36 @@ function vTrends() {
     story = trStory(L, lights, nows);
   } else { rows = L.map(m => trWinRow(m, win)); story = trWinStory(rows, win); }
   const ins = trInsight(rows, win); if (ins) story.splice(1, 0, ins);
+  // 3.37: the long view as tiles, each with its own trend; the shorter views keep their rows but say less
+  const longV = win === '12m' || win === 'all';
+  let tiles = null;
+  if (longV) {
+    tiles = rows.map(x => trTile(x, win)).sort((a, b) => TR_ORD[a.st] - TR_ORD[b.st] || ({ off: 0, mid: 1, ok: 2, none: 3 })[a.trend] - ({ off: 0, mid: 1, ok: 2, none: 3 })[b.trend]);
+    const up = tiles.filter(x => x.trend === 'ok' && !/^Steady/.test(x.dir)).map(x => trName(x.m)), dn = tiles.filter(x => x.trend === 'off').map(x => trName(x.m));
+    const span = win === '12m' ? 'the 12 months' : 'the whole record', lst = a => `${joinAnd(a.slice(0, 4))}${a.length > 4 ? ` and ${a.length - 4} more` : ''}`;
+    story = [];
+    if (up.length) story.push(`Better over ${span}: ${lst(up)}.`);
+    if (dn.length) story.push(`${up.length ? 'Worse' : `Worse over ${span}`}: ${lst(dn)}.`);
+    if (!story.length) story.push(`Nothing has moved much over ${span}.`);
+  } else story = story.slice(0, 2);
   const chips = st => rows.filter(x => x.st === st && !x.info).map(x => `<button class="tchip t-${st}" data-a="tjump" data-v="${esc(x.m.id)}">${esc(x.m.n)}</button>`).join('');
   const nOk = rows.filter(x => x.st === 'ok' && !x.info).length, long = win === 'wk' ? trLongStory(L) : '';
   const offC = chips('off'), midC = chips('mid');
   const summary = `<section class="wsum trsum"><div class="eyebrow">${{ wk: 'Where things stand', '4w': 'The last 4 weeks', '12m': 'The last 12 months', all: 'All time' }[win]}</div>
-    <div class="trstory">${story.map(x => `<p>${esc(x)}</p>`).join('')}</div>
+    ${trBar(rows)}
+    <div class="trstory">${story.map(x => `<p>${esc(x)}</p>`).join('')}</div>${longV ? '</section>' : ''}
     ${offC ? `<div class="trgrp"><h3>${stDot('off')}Off track</h3><div class="tchips">${offC}</div></div>` : ''}
     ${midC ? `<div class="trgrp"><h3>${stDot('mid')}Close</h3><div class="tchips">${midC}</div></div>` : ''}
     ${nOk ? `<div class="trgrp"><h3>${stDot('ok')}On track<span class="muted">· ${nOk} goal${nOk === 1 ? '' : 's'}, all below</span></h3></div>` : ''}
     ${long ? `<p class="trlong">${esc(long)}</p>` : ''}</section>`;
+  const summaryC = longV ? summary.slice(0, summary.indexOf('</section>') + 10) : summary;
   const legend = '';
   const grps = [...new Set(L.map(m => m.grp))];
-  const body = grps.map(g => `<section class="trsec"><h3 class="eyebrow">${g === 'Food' && win === 'wk' ? "Food · this week's plan" : g}</h3><div class="trlist">${rows.filter(x => x.m.grp === g).map(({ m, st, line, now, usual, foot }) => {
+  const tileOpen = longV && tiles.find(x => x.m.id === UI.topen);
+  const tileBody = longV ? `<section class="trsec"><h3 class="eyebrow">Month by month · tap one for the detail</h3><div class="trtiles">${tiles.map(x => x.html).join('')}</div>
+    ${tileOpen ? `<article class="trrow open" id="tr-${esc(tileOpen.m.id)}"><div class="trhead nob"><span class="trtop nv">${stDot(tileOpen.st)}<span class="trn"><b>${esc(tileOpen.m.n)}</b></span></span></div>${trDetail(tileOpen.m)}</article>` : ''}
+    <p class="small muted trtkey"><span class="k z"></span>goal zone <span class="k m"></span>monthly average <span class="k t"></span>trend: green better, red worse, amber steady</p></section>` : '';
+  const body = longV ? tileBody : grps.map(g => `<section class="trsec"><h3 class="eyebrow">${g === 'Food' && win === 'wk' ? "Food · this week's plan" : g}</h3><div class="trlist">${rows.filter(x => x.m.grp === g).map(({ m, st, line, now, usual, foot }) => {
     const open = UI.topen === m.id;
     return `<article class="trrow ${open ? 'open' : ''}" id="tr-${esc(m.id)}"><button class="trhead" data-a="topen" data-v="${esc(m.id)}" aria-expanded="${open}"><span class="trtop nv">${stDot(st)}<span class="trn"><b>${esc(m.n)}</b><small><span class="sr-only">${m.info ? 'For the record' : TR_ST[st]}. </span>${esc(line)}</small></span>${ic('chev', false, 'chev')}</span>${m.id === 'waist' ? `<span class="trfoot">${esc(foot)}</span>` : `${trNums(m, now, usual, win)}${(u => (u ? `<span class="trfoot">${esc(capFirst(u))}</span>` : ''))(now && now.lab ? now.lab.replace(/,? ?(this week|last 4 weeks|last 12 months|all time)$/, '').trim() : '')}`}</button>${open ? trDetail(m) : ''}</article>`;
   }).join('')}</div></section>`).join('');
@@ -6871,7 +7020,75 @@ function vTrends() {
   also.push(['nose', 'Nose care guide', 'The routine and the reference from the nose app', 0, noseGuide]);
   if (missing.length) also.push(['miss', 'Not on your plan for four weeks', `${missing.length} plant${missing.length > 1 ? 's' : ''}, ${esc(PLANTS[missing[0]][0].toLowerCase())} to ${esc(PLANTS[missing[missing.length - 1]][0].toLowerCase())}`, 0, () => `<div class="alsobody">${missHtml}</div>`]);
   const alsoHtml = also.length ? `<section class="trsec"><h3 class="eyebrow">Also here</h3><div class="trlist">${also.map(([k, n, sub, badge, body]) => { const open = !!(UI.tAlso || {})[k]; return `<div class="also ${open ? 'open' : ''}"><button class="alsohead" data-a="talso" data-v="${k}" aria-expanded="${open}"><span class="trn"><b>${n}</b><small>${sub}</small></span>${badge ? `<span class="abadge">${badge}</span>` : ''}${ic('chev', false, 'chev')}</button>${open ? body() : ''}</div>`; }).join('')}</div></section>` : '';
-  return `${head}${tabs}<p class="trwnote">${trWinNote(win)}</p>${summary}${win === 'wk' ? fxBenefits() : ''}${legend}${body}<section class="trsec prbody" id="pr-body"><h3 class="eyebrow">Weight, sleep and checks</h3>${vWeight('body')}</section>${noseTrends()}${alsoHtml}`;
+  return `${head}${tabs}<p class="trwnote">${trWinNote(win)}</p>${summaryC}${win === 'wk' ? fxBenefits() : ''}${legend}${body}<section class="trsec prbody" id="pr-body"><h3 class="eyebrow">Weight, sleep and checks</h3>${vWeight('body')}</section>${noseTrends()}${alsoHtml}`;
+}
+/* 3.37: monthly averages for the trend tiles, oldest first, from each record's own start */
+let PR_MC = { n: -1, m: {} };
+function monSeries(m, nM) {
+  if (PR_MC.n !== SAVEN) PR_MC = { n: SAVEN, m: {} };
+  const tk = todayKey(), key = `${m.id}|${nM}|${tk}`; if (PR_MC.m[key]) return PR_MC.m[key];
+  const f = m.first ? m.first() : '0000', out = [], d0 = parse(tk);
+  for (let i = nM - 1; i >= 0; i--) {
+    const a = dkey(new Date(d0.getFullYear(), d0.getMonth() - i, 1)), e = dkey(new Date(d0.getFullYear(), d0.getMonth() - i + 1, 0)), b = e > tk ? tk : e;
+    if (b < f) { out.push({ a, v: null }); continue; }
+    let s = 0, n = 0;
+    try {
+      if (m.kind === 'week') { for (let st = startOf(a); st <= b; st = addDays(st, 7)) { if (st < a) continue; const v = m.wval(st); if (v !== null && v !== undefined) { s += v; n++; } } }
+      else eachDay(a < f ? f : a, b, k => { const v = m.val(k); if (v !== null && v !== undefined) { s += v; n++; } });
+    } catch (err) { n = 0; }
+    const v = !n ? null : m.kind === 'week' ? s / n : m.agg === 'rate' ? (n >= 7 ? (s / n) * 7 : null) : m.agg === 'pct' ? (s / n) * 100 : s / n;
+    out.push({ a, v });
+  }
+  return (PR_MC.m[key] = out);
+}
+const monLab = a => { const d = parse(a); return `${d.toLocaleDateString('en-GB', { month: 'short' })}${a.slice(0, 4) !== todayKey().slice(0, 4) ? ` ${a.slice(0, 4)}` : ''}`; };
+// which way is better: lower for limits, drinking, red meat and (when losing) weight; null when there's no better
+function trLower(m) {
+  if (m.info) return null;
+  if (m.id === 'weight' || m.id === 'waist') { const g = WT().goal || 'lose'; return g === 'lose' ? true : g === 'gain' ? false : null; }
+  return m.id === 'alcohol' || m.id === 'red' || !!m.lo;
+}
+const trGoalV = m => (m.info ? null : m.id === 'alcohol' ? ALC.week : m.id === 'run' ? 2 : m.h ? 85 : typeof m.goal === 'number' && m.goal > 0 ? m.goal : null);
+function trTile(x, win) {
+  const m = x.m, f = m.first ? m.first() : '9999', tk = todayKey();
+  const nAll = f && f !== '9999' ? (+tk.slice(0, 4) - +f.slice(0, 4)) * 12 + (+tk.slice(5, 7) - +f.slice(5, 7)) + 1 : 12;
+  const nM = win === '12m' ? 12 : Math.min(36, Math.max(2, nAll));
+  let ser = []; try { ser = monSeries(m, nM); } catch (e) { ser = []; }
+  const pts = ser.map((q, i) => ({ i, a: q.a, v: q.v })).filter(q => q.v !== null && Number.isFinite(q.v));
+  const lo = trLower(m), gv = trGoalV(m);
+  let trend = 'none', dTxt = pts.length ? `${pts.length} month${pts.length === 1 ? '' : 's'} so far` : 'Nothing logged', fit = null;
+  if (pts.length >= 3) {
+    const n = pts.length, mx = pts.reduce((a, q) => a + q.i, 0) / n, my = pts.reduce((a, q) => a + q.v, 0) / n;
+    const sxx = pts.reduce((a, q) => a + (q.i - mx) ** 2, 0), sl = sxx ? pts.reduce((a, q) => a + (q.i - mx) * (q.v - my), 0) / sxx : 0;
+    fit = i => my + sl * (i - mx);
+    const i0 = pts[0].i, i1 = pts[n - 1].i, dv = fit(i1) - fit(i0), thr = Math.max(Math.abs(gv || my) * 0.05, 1e-6);
+    const dir = Math.abs(dv) < thr ? 'steady' : dv > 0 ? 'up' : 'down';
+    trend = dir === 'steady' || lo === null ? 'mid' : (dir === 'down') === lo ? 'ok' : 'off';
+    dTxt = dir === 'steady' ? `Steady since ${monLab(pts[0].a)}` : `${dir === 'up' ? 'Up' : 'Down'} ${m.fmt(Math.abs(dv))} since ${monLab(pts[0].a)}`;
+  }
+  // the chart: goal zone, monthly averages, the trend line
+  const W = 150, H = 46, P = 4, vs = pts.map(q => q.v).concat(gv !== null ? [gv] : []);
+  let svg = '';
+  if (pts.length) {
+    let mn = Math.min(...vs), mxv = Math.max(...vs); const pad = (mxv - mn) * 0.15 || Math.abs(mxv) * 0.1 || 1; mn -= pad; mxv += pad;
+    const X = i => P + ((W - 2 * P) * i) / Math.max(1, nM - 1), Y = v => P + (H - 2 * P) * (1 - (v - mn) / (mxv - mn));
+    if (gv !== null && lo !== null) svg += lo ? `<rect class="tz" x="0" y="${Y(gv).toFixed(1)}" width="${W}" height="${(H - Y(gv)).toFixed(1)}"/>` : `<rect class="tz" x="0" y="0" width="${W}" height="${Y(gv).toFixed(1)}"/>`;
+    svg += `<path class="tm" d="${pts.map((q, j) => `${j ? 'L' : 'M'}${X(q.i).toFixed(1)} ${Y(q.v).toFixed(1)}`).join('')}"/>`;
+    svg += pts.map(q => `<circle class="td" cx="${X(q.i).toFixed(1)}" cy="${Y(q.v).toFixed(1)}" r="1.8"/>`).join('');
+    if (fit) svg += `<path class="tt t-${trend}" d="M${X(pts[0].i).toFixed(1)} ${Y(fit(pts[0].i)).toFixed(1)}L${X(pts[pts.length - 1].i).toFixed(1)} ${Y(fit(pts[pts.length - 1].i)).toFixed(1)}"/>`;
+    const L = pts[pts.length - 1]; svg += `<circle class="tl" cx="${X(L.i).toFixed(1)}" cy="${Y(L.v).toFixed(1)}" r="3.2"/>`;
+    svg = `<svg class="ttsv" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>`;
+  } else svg = '<span class="ttsv none"></span>';
+  const last = pts[pts.length - 1], open = UI.topen === m.id;
+  const html = `<button class="trtile ${open ? 'open' : ''}" data-a="topen" data-v="${esc(m.id)}" aria-expanded="${open}"><span class="tth">${stDot(x.st)}<b>${esc(m.n)}</b></span><span class="ttv">${last ? esc(m.fmt(last.v)) : '–'}<small> ${esc(m.unit || '')}</small></span>${svg}<span class="ttd t-${trend}">${esc(dTxt)}</span></button>`;
+  return { m, st: x.st, trend, html, dir: dTxt };
+}
+const TR_ORD = { off: 0, mid: 1, ok: 2, none: 3 };
+function trBar(rows) {
+  const c = s => rows.filter(x => x.st === s && !x.info).length, ok = c('ok'), mid = c('mid'), off = c('off');
+  if (!ok && !mid && !off) return '';
+  return `<div class="trbar" role="img" aria-label="${ok} on track, ${mid} close, ${off} slipping">${ok ? `<i class="s-ok" style="flex:${ok}"></i>` : ''}${mid ? `<i class="s-mid" style="flex:${mid}"></i>` : ''}${off ? `<i class="s-off" style="flex:${off}"></i>` : ''}</div>
+    <div class="trbarl"><span>${stDot('ok')}<b>${ok}</b> on track</span><span>${stDot('mid')}<b>${mid}</b> close</span><span>${stDot('off')}<b>${off}</b> slipping</span></div>`;
 }
 /* weeks with something still to fill in, from where each record starts to the end of last week */
 const GAPNAME = { plants: 'Plant points', cols: 'Colour groups', food: 'Food', alc: 'Alcohol', run: 'Cardio', ck: 'Check-ins' };
@@ -8153,6 +8370,70 @@ function vOut() {
   return `${weekNav(st)}${head}${oily}<div class="outlist ${UI.anim === 'enter' ? 'stagger' : ''}">${rows}</div>`;
 }
 
+/* 3.37: where a plant came from this week: each meal or food it was in, the day, and how much */
+function plantSrc(st, x) {
+  const rows = [], add = (k, slot, n, g, done, note) => rows.push({ k, slot, n, g, done, note });
+  weekDays(st).forEach(k => {
+    const c = dcc(k), d = peekD(k); if (!c) return;
+    SLOTS.forEach(s => {
+      const o = c.slots[s];
+      if (o.kind === 'recipe' && !o.gone && o.r.plants.includes(x)) {
+        const g = (o.r.items || []).reduce((a, it) => a + (ING[it.i] && (ING[it.i].pl || []).includes(x) ? +it.g || 0 : 0), 0) * (o.m || 1);
+        add(k, SLOTNAME[s], o.r.n, g > 0 ? g : null, !!o.done);
+      }
+      if (o.kind === 'custom') {
+        const sp = plSplit(o.c); if (!sp.full.includes(x) && sp.small[x] === undefined) return;
+        const its = Array.isArray(o.c.its) ? o.c.its.filter(i => (i.pl || []).includes(x) || (i.pg && i.pg[x] !== undefined)) : [];
+        add(k, SLOTNAME[s], o.c.n, o.c.pg && o.c.pg[x] !== undefined ? +o.c.pg[x] : null, !!o.done, its.length > 1 ? its.map(i => `${i.n}${i.pg && i.pg[x] !== undefined ? ` ${fmtGr(+i.pg[x])}` : ''}`).join(', ') : '');
+      }
+    });
+    (d.x || []).forEach(e => {
+      const sp = plSplit(e); if (!sp.full.includes(x) && sp.small[x] === undefined) return;
+      const its = Array.isArray(e.its) ? e.its.filter(i => (i.pl || []).includes(x) || (i.pg && i.pg[x] !== undefined)) : [];
+      add(k, 'Logged', e.n, e.pg && e.pg[x] !== undefined ? +e.pg[x] : null, true, its.length > 1 ? its.map(i => `${i.n}${i.pg && i.pg[x] !== undefined ? ` ${fmtGr(+i.pg[x])}` : ''}`).join(', ') : '');
+    });
+  });
+  return rows;
+}
+function shPlantSrc() {
+  const x = SH.v, st = SH.st || startOf(todayKey()), wc = weekCalc(st), P = PLANTS[x]; SH.title = P ? P[0] : 'Plant';
+  if (!P) return `<div class="sheethead"><div><h2>Plant</h2></div>${closeBtn}</div>`;
+  const rows = plantSrc(st, x), tot = rows.reduce((a, r) => a + (r.g || 0), 0), anyG = rows.some(r => r.g), min = pgMin(x), sm = (wc.pgWk || {})[x] || 0;
+  const stat = wc.eat.has(x) ? `Counts this week: eaten${P[1] < 1 ? ', as ¼ point' : ''}.` : wc.plan.has(x) ? 'Counts this week once the meal with it is eaten.' : sm ? `Not counted yet: ${fmtGr(sm)} so far from small amounts, and it counts at ${min}g.` : 'Not in this week.';
+  const tk = todayKey();
+  const list = rows.length ? rows.map(r => `<div class="psr"><span class="d">${DOW[dayIndex(r.k)]} ${parse(r.k).getDate()}</span><span class="t"><b>${esc(r.n)}</b><small>${esc(r.slot)} · ${r.done ? 'eaten' : r.k < tk ? 'not ticked' : 'planned'}${r.note ? ` · ${esc(r.note)}` : ''}</small></span><span class="g">${r.g ? fmtGr(r.g) : '–'}</span></div>`).join('') : '<p class="small muted">Nothing with it this week.</p>';
+  return `<div class="sheethead"><div><span class="eyebrow">Week of ${fmtDay(st)}</span><h2>${esc(P[0])}</h2></div>${closeBtn}</div>
+    <p class="small" style="margin:0 0 10px"><b>${esc(stat)}</b>${anyG ? ` About ${fmtGr(tot)} across the week.` : ''}</p>
+    <div class="psrc">${list}</div>
+    <p class="small muted" style="margin:10px 0 0">Recipe amounts are for your portion, from the ingredients with it in. Foods logged from a code carry their own grams; a dash means none were given. A plant counts when one food has ${min === 1 ? '1g of it (herbs and spices)' : '5g of it (1g for herbs and spices)'}, or when small amounts add up to that over the week.</p>`;
+}
+/* 3.37: a daily limit, as the rest of the week sees it: what's been used, what today takes as planned, and what
+   that leaves for each of the days still to come */
+const RW_ID = { su: 'sugar', na: 'sodium', sf: 'satfat' }, RW_EAT = { sugar: c => c.eatFS, sodium: c => c.eatNa, satfat: c => c.eatSF };
+function shRestWk() {
+  const id = RW_ID[SH.v] || SH.v, k = SH.k || UI.day, st = startOf(k), set = setAt(k);
+  const goal = { sugar: set.fsMax, sodium: set.naMax, satfat: set.sfLim }[id], name = { sugar: 'Added sugar', sodium: 'Sodium', satfat: 'Saturated fat' }[id];
+  const fm = v => (id === 'sodium' ? fmtNa(v) : id === 'sugar' ? fmtFS(v) : `${fmtN(v)}g`);
+  SH.title = `${name} this week`;
+  const days = weekDays(st), vals = days.map(d => { const c = dcc(d); return c && c.hasPlan ? FOOD[id](c) : null; });
+  const i0 = days.indexOf(k), before = vals.slice(0, i0).reduce((a, v) => a + (v || 0), 0), cT = dcc(k), today = vals[i0] || 0, eatT = cT ? RW_EAT[id](cT) : 0;
+  const nAfter = 6 - i0, week = goal * 7, left = week - before - today, per = nAfter ? left / nAfter : null;
+  const mx = Math.max(goal * 1.6, ...vals.map(v => v || 0), per || 0);
+  const bar = (v, cls) => `<span class="rwb"><i class="${cls}" style="width:${Math.max(0, Math.min(100, (v / mx) * 100)).toFixed(1)}%"></i><em style="left:${((goal / mx) * 100).toFixed(1)}%"></em></span>`;
+  const rows = days.map((d, i) => {
+    const v = i < i0 ? vals[i] : i === i0 ? today : per, cls = i < i0 ? 'past' : i === i0 ? 'now' : 'next';
+    const txt = i > i0 ? (per === null ? '' : per <= 0 ? 'none left' : `${fm(per)}`) : v === null ? '–' : fm(v);
+    return `<div class="rwr ${cls} ${v !== null && v > goal + 0.05 && i <= i0 ? 'over' : ''}"><span class="d">${DOW[dayIndex(d)]}</span>${bar(v === null || v < 0 ? 0 : v, cls)}<span class="v">${txt}</span></div>`;
+  }).join('');
+  const lead = !nAfter ? `Last day of the week: with today as planned the week ends at ${fm(before + today)} against ${fm(week)}.`
+    : per <= 0 ? `With today as planned the week is already past its ${fm(week)}, by ${fm(-left)}. The rest of the week would need to have none.`
+    : `With today as planned, the other ${nWord(nAfter, 'day')} ${nAfter === 1 ? 'has' : 'have'} ${fm(left)} between them: about ${fm(per)} a day, against your usual ${fm(goal)}.`;
+  return `<div class="sheethead"><div><span class="eyebrow">Week of ${fmtDay(st)}</span><h2>${esc(name)}</h2></div>${closeBtn}</div>
+    <p style="margin:0 0 10px"><b>${esc(lead)}</b></p>
+    <div class="rwfig"><span><small>Week limit</small><b>${fm(week)}</b><em>${fm(goal)} × 7</em></span><span><small>Used before ${DOW[dayIndex(k)]}</small><b>${fm(before)}</b><em>${nWord(i0, 'day')}</em></span><span><small>${k === todayKey() ? 'Today' : DOW[dayIndex(k)]}</small><b>${fm(today)}</b><em>${fm(eatT)} eaten</em></span></div>
+    <div class="rwlist">${rows}</div>
+    <p class="small muted" style="margin:10px 0 0">The line on each bar is your daily ${fm(goal)}. Days before ${k === todayKey() ? 'today' : DOW[dayIndex(k)]} are as logged, ${k === todayKey() ? 'today' : 'that day'} as planned, and the faint bars are the share left for each day after.${id === 'satfat' ? ' Milk, yoghurt and kefir aren’t counted, as on the bars on Today.' : ''}</p>`;
+}
 /* ───────────── sheets ───────────── */
 let SH = null, pending = null;
 function openSheet(o) { if (GM && GM.t === 'aims') { GM = null; gmRender(); } SH = o; renderSheet(true); syncHistory(); }
@@ -8191,7 +8472,7 @@ function renderSheet(fresh) {
   const root = $('sheet-root');
   if (!SH) { root.innerHTML = ''; return; }
   const old = root.querySelector('.sheet'), top = old && !fresh ? old.scrollTop : 0;
-  const html = ({ wgoal: shWGoal, ckitems: shCkItems, cupboard: shCupboard, recipe: shRecipe, pick: shPick, xadd: shAdd, custom: shCustom, move: shMove, target: shTarget, settings: shSettings, confirm: shConfirm, setwhen: shSetWhen, leftadd: shLeftAdd, pack: shPack, backup: shBackup, lift: shLift, trswap: shTrSwap, trset: shTrSet, tvpick: shTvPick, tvaddex: shTvAddEx, tradd: shTrAdd, have: shHave, addi: shAddI, pscan: shPScan, mkup: shMkup, fit: shFit, trre: shTrRe, weekmenu: shWeekMenu, chg: shChg, night: shNight, mydrink: shMyDrink, swap: shSwap, idea: shIdea, fx: shFx, nlog: shNoseLog })[SH.type]();
+  const html = ({ wgoal: shWGoal, ckitems: shCkItems, cupboard: shCupboard, recipe: shRecipe, pick: shPick, xadd: shAdd, custom: shCustom, move: shMove, target: shTarget, settings: shSettings, confirm: shConfirm, setwhen: shSetWhen, leftadd: shLeftAdd, pack: shPack, backup: shBackup, lift: shLift, trswap: shTrSwap, trset: shTrSet, tvpick: shTvPick, tvaddex: shTvAddEx, tradd: shTrAdd, have: shHave, addi: shAddI, pscan: shPScan, mkup: shMkup, fit: shFit, trre: shTrRe, weekmenu: shWeekMenu, chg: shChg, night: shNight, mydrink: shMyDrink, swap: shSwap, idea: shIdea, fx: shFx, nlog: shNoseLog, plantsrc: shPlantSrc, restwk: shRestWk })[SH.type]();
   root.innerHTML = `<div class="scrim" data-scrim="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(SH.title || 'Details')}"><div class="grab"></div>${html}</div></div>`;
   if (!fresh) root.querySelector('.scrim').style.animation = 'none';
   const sh = root.querySelector('.sheet'); if (!fresh) sh.style.animation = 'none';
@@ -8625,7 +8906,7 @@ function labelFields(px, o) {
   return `<div class="lblf"><div class="lblh">From the label, if you have it</div><div class="fieldrow four">${f('sa', 'Salt (g)', o.sa)}${f('fs', 'Sugar (g)', o.fs)}${f('sf', 'Sat fat (g)', o.sf)}${f('f', 'Fibre (g)', o.f)}</div><p class="small muted" style="margin:4px 0 0">Salt as printed on the pack; the app turns it into sodium. For sugar, count only added sugar.</p></div>`;
 }
 function readLabel(px) { const g = id => { const el = $(`${px}-${id}`), v = el ? el.value.trim() : ''; return v === '' ? undefined : Math.max(0, +v || 0); }; const sa = g('sa'); return { sa, fs: g('fs'), sf: g('sf'), f: g('f') }; }
-const X_FIELDS = ['n', 'k', 'p', 'fe', 'rm', 'oi', 'pl', 'na', 'sa', 'fs', 'sf', 'f', 'g', 'u', 'its']; // what the log sheet edits; anything else on an entry is kept
+const X_FIELDS = ['n', 'k', 'p', 'fe', 'rm', 'oi', 'pl', 'pg', 'na', 'sa', 'fs', 'sf', 'f', 'g', 'u', 'its']; // what the log sheet edits; anything else on an entry is kept
 function foodRows(forMeal) {
   const q = foodKey(SH && SH.fq), all = Object.entries(S.foods || {}).sort((a, b) => (b[1].last || '').localeCompare(a[1].last || '') || (b[1].used || 0) - (a[1].used || 0));
   const hits = (q ? all.filter(([k]) => k.includes(q)) : all).slice(0, q ? 30 : 6);
@@ -8775,6 +9056,7 @@ async function startScan(onCode, show) {
 // scaling a logged food: every figure by the same factor, or the rest following a new calorie figure
 const X_NUM = [['k', 0], ['p', 1], ['sa', 2], ['fs', 1], ['sf', 1], ['f', 1]];
 function xScale(f, skip) {
+  if (SH && SH.pg && !SH.lk) Object.keys(SH.pg).forEach(x => { SH.pg[x] = Math.round(SH.pg[x] * f * 10) / 10; });
   X_NUM.forEach(([id, dp]) => { if (id === skip) return; const el = $(`x-${id}`); if (!el || el.value.trim() === '' || !isFinite(+el.value)) return; el.value = +(+el.value * f).toFixed(dp); });
 }
 let XK0 = null; // the calories the other figures go with: set when the sheet opens, when a lookup fills it, or when you type the others
@@ -8786,7 +9068,7 @@ function xMatchBtn() {
 }
 // 3.32: duplicating a saved food, to make a version of it under its own name
 function dupBox() { const e = S.foods && S.foods[SH.dup]; return `<section class="pcbox dupbox"><p class="small" style="margin:0"><b>A copy of ${esc(e ? e.n : 'that food')}.</b> Change what you need and give it its own name. The original stays as it is.</p><button class="btn sm ghost" data-a="fdupx" style="margin-top:8px">Cancel the copy</button></section>`; }
-const X_BLANK = () => ({ n: '', k: '', p: '', g: '', its: null, pl: [], fe: false, rm: false, oi: false, sa: undefined, fs: undefined, sf: undefined, f: undefined, lk: null, plq: '' });
+const X_BLANK = () => ({ n: '', k: '', p: '', g: '', its: null, pl: [], pg: null, fe: false, rm: false, oi: false, sa: undefined, fs: undefined, sf: undefined, f: undefined, lk: null, plq: '' });
 function shAdd() {
   const ed = SH.ei !== undefined, dk = SH.dk || UI.day; if (!SH.xk0) { SH.xk0 = 1; XK0 = +SH.k || null; }
   SH.title = ed ? 'Edit' : 'Log something else'; SH.pl = SH.pl || [];
@@ -8833,7 +9115,9 @@ function cupList() {
 function plantGrid() {
   const q = (SH.plq || '').toLowerCase();
   const shown = Object.keys(PLANTS).sort((a, b) => PLANTS[a][0].localeCompare(PLANTS[b][0])).filter(x => SH.pl.includes(x) || (q && plantHit(x, q)));
-  return shown.map(x => `<button class="pchip ${SH.pl.includes(x) ? 'on' : ''}" data-a="xpl" data-v="${x}">${PLANTS[x][2] ? `<i class="c-${PLANTS[x][2]}"></i>` : ''}${esc(PLANTS[x][0])}</button>`).join('');
+  const sp = plSplit({ pl: SH.pl, pg: SH.pg }), sm = Object.keys(sp.small).sort((a, b) => PLANTS[a][0].localeCompare(PLANTS[b][0]));
+  return shown.map(x => `<button class="pchip ${SH.pl.includes(x) ? 'on' : ''} ${sp.small[x] !== undefined ? 'pgsm' : ''}" data-a="xpl" data-v="${x}">${PLANTS[x][2] ? `<i class="c-${PLANTS[x][2]}"></i>` : ''}${esc(PLANTS[x][0])}${SH.pg && SH.pg[x] !== undefined ? ` <small>${fmtGr(SH.pg[x])}</small>` : ''}</button>`).join('')
+    + (sm.length ? `<p class="small muted pgline">Small amounts: ${esc(sm.map(x => `${PLANTS[x][0].toLowerCase()} ${fmtGr(sp.small[x])}`).join(', '))}. Each counts once the week's amounts add up to 5g (1g for herbs and spices). Tap one in the list to count it in full.</p>` : '');
 }
 function shCustom() {
   SH.title = 'Something else';
@@ -9509,7 +9793,7 @@ const ACT = {
   csave() {
     const n = $('c-n').value.trim() || 'Something else', k = +$('c-k').value || 0, p = +$('c-p').value || 0, day = D(SH.k), was = day.done[SH.s];
     // plants and fermented aren't on this sheet: kept from the meal being changed, or the saved food picked
-    const prev = SH.pre || (day.sl[SH.s] === '@c' && day.cu[SH.s]) || {}, keep = {}; if ((prev.pl || []).length) keep.pl = prev.pl.slice(); if (prev.fe) keep.fe = true;
+    const prev = SH.pre || (day.sl[SH.s] === '@c' && day.cu[SH.s]) || {}, keep = {}; if ((prev.pl || []).length) keep.pl = prev.pl.slice(); if (prev.pg) keep.pg = Object.assign({}, prev.pg); if (prev.fe) keep.fe = true;
     day.sl[SH.s] = '@c'; day.cu[SH.s] = Object.assign(keep, { n, k, p, at: todayKey() }, labelOut(readLabel('c')), mfOut(readMF('c'))); if (!was || !was.c) delete day.done[SH.s];
     foodPut(S, day.cu[SH.s], SH.k);
     save(); closeSheet(); render();
@@ -9520,12 +9804,13 @@ const ACT = {
   serv(d) { SH.n = Math.max(1, Math.min(12, (SH.n || 1) + +d.v)); renderSheet(); },
   addplan() { const k = $('ap-day').value, s = $('ap-slot').value; setSlot(k, s, SH.r); UI.day = k; closeSheet(); toast(`Added to ${fmtDay(k)}`); render(); },
   xadd() { openSheet({ type: 'xadd', pl: [] }); },
-  xpl(d) { keepAddFields(); const i = SH.pl.indexOf(d.v); if (i >= 0) SH.pl.splice(i, 1); else SH.pl.push(d.v); renderSheet(); },
+  xpl(d) { keepAddFields(); const i = SH.pl.indexOf(d.v); if (i >= 0) SH.pl.splice(i, 1); else SH.pl.push(d.v); if (SH.pg) delete SH.pg[d.v]; renderSheet(); },
   xsave() {
     keepAddFields(); if (!SH.n && !SH.k) { toast('Add a name or calories'); return; }
     const xs = D(SH.dk || UI.day).x, nw = Object.assign({ n: SH.n || 'Extra', k: +SH.k || 0, p: +SH.p || 0, fe: !!SH.fe, pl: SH.pl.slice(), at: todayKey() }, labelOut(SH), mfOut(SH)), old = SH.ei !== undefined && xs[SH.ei];
     const gAmt = SH.lk ? +SH.lk.g : +SH.g; if (gAmt > 0 && gAmt < 10000) { nw.g = Math.round(gAmt * 10) / 10; if (SH.lk && (SH.lk.ml || (ING[SH.lk.id] && ING[SH.lk.id].ml))) nw.u = 'ml'; }
     if (!SH.lk && SH.its && SH.its.length > 1) { nw.its = itsClean(SH.its); const tg = itsTot(nw.its).g; if (tg > 0) nw.g = tg; else delete nw.g; }
+    { const pgc = SH.lk ? null : pgClean(SH.pg); if (pgc) nw.pg = pgc; }
     if (SH.dup && foodKey(nw.n) === SH.dup) { toast('Give the copy its own name, so the original stays as it is'); const el = $('x-n'); if (el) el.focus(); return; }
     if (old) { const keep = {}; Object.keys(old).forEach(f => { if (!X_FIELDS.includes(f)) keep[f] = old[f]; }); xs[SH.ei] = Object.assign(keep, nw); toast('Updated'); }
     else xs.push(nw);
@@ -9539,7 +9824,7 @@ const ACT = {
   },
   fdup(d) {
     const e = S.foods && S.foods[d.v]; if (!e || !SH) return;
-    Object.assign(SH, X_BLANK(), { dup: d.v, n: `${e.n} (copy)`, k: e.k || '', p: e.p || '', g: e.g || '', its: itsCopy(e.its), fe: !!e.fe, rm: !!e.rm, oi: !!e.oi, pl: (e.pl || []).slice(), sa: e.sa !== undefined ? e.sa : e.na !== undefined ? +(e.na * 2.5).toFixed(2) : undefined, fs: e.fs, sf: e.sf, f: e.f, u: e.u });
+    Object.assign(SH, X_BLANK(), { dup: d.v, n: `${e.n} (copy)`, k: e.k || '', p: e.p || '', g: e.g || '', its: itsCopy(e.its), fe: !!e.fe, rm: !!e.rm, oi: !!e.oi, pl: (e.pl || []).slice(), pg: e.pg ? Object.assign({}, e.pg) : null, sa: e.sa !== undefined ? e.sa : e.na !== undefined ? +(e.na * 2.5).toFixed(2) : undefined, fs: e.fs, sf: e.sf, f: e.f, u: e.u });
     XK0 = +e.k || null; renderSheet();
     const el = $('x-n'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); el.select(); }
   },
@@ -9550,17 +9835,18 @@ const ACT = {
     if (!key || !(+SH.k >= 0) || SH.k === '') { toast('Add a name and calories'); return; }
     if (key === SH.dup || (S.foods && S.foods[key])) { toast(key === SH.dup ? 'Give the copy its own name, so the original stays as it is' : `There's already a saved food called ${n}`); const el = $('x-n'); if (el) el.focus(); return; }
     const nw = Object.assign({ n, k: +SH.k || 0, p: +SH.p || 0, fe: !!SH.fe, pl: SH.pl.slice() }, labelOut(SH), mfOut(SH));
+    { const pgc = pgClean(SH.pg); if (pgc) nw.pg = pgc; }
     if (SH.its && SH.its.length > 1) { nw.its = itsClean(SH.its); const tg = itsTot(nw.its).g; if (tg > 0) nw.g = tg; }
     else if (+SH.g > 0 && +SH.g < 10000) { nw.g = Math.round(+SH.g * 10) / 10; if (SH.u === 'ml') nw.u = 'ml'; }
     foodPut(S, nw, todayKey()); S.foods[key].used = 0;
     save(); Object.assign(SH, X_BLANK(), { dup: null }); XK0 = null; renderSheet(); toast(`Saved ${n} to your foods`);
   },
-  fedit(d) { const e = S.foods && S.foods[d.v]; if (!e) return; const it = amtItem(e); if (it) { lkPick(it); return; } Object.assign(SH, { n: e.n, k: e.k || '', p: e.p || '', g: e.g || '', its: itsCopy(e.its), fe: !!e.fe, rm: !!e.rm, oi: !!e.oi, pl: (e.pl || []).slice(), sa: e.sa !== undefined ? e.sa : e.na !== undefined ? +(e.na * 2.5).toFixed(2) : undefined, fs: e.fs, sf: e.sf, f: e.f }); XK0 = +e.k || null; renderSheet(); },
+  fedit(d) { const e = S.foods && S.foods[d.v]; if (!e) return; const it = amtItem(e); if (it) { lkPick(it); return; } Object.assign(SH, { n: e.n, k: e.k || '', p: e.p || '', g: e.g || '', its: itsCopy(e.its), fe: !!e.fe, rm: !!e.rm, oi: !!e.oi, pl: (e.pl || []).slice(), pg: e.pg ? Object.assign({}, e.pg) : null, sa: e.sa !== undefined ? e.sa : e.na !== undefined ? +(e.na * 2.5).toFixed(2) : undefined, fs: e.fs, sf: e.sf, f: e.f }); XK0 = +e.k || null; renderSheet(); },
   fuse(d) { const e = S.foods && S.foods[d.v]; if (!e) return; SH.pre = { n: e.n, k: e.k, p: e.p, rm: e.rm, oi: e.oi, fe: e.fe, pl: (e.pl || []).slice(), sa: e.sa !== undefined ? e.sa : e.na !== undefined ? +(e.na * 2.5).toFixed(2) : undefined, fs: e.fs, sf: e.sf, f: e.f }; renderSheet(); },
   fforget(d) { const e = S.foods && S.foods[d.v]; if (!e) return; delete S.foods[d.v]; save(); renderSheet(); toast(`Forgot ${e.n}`); },
   xedit(d) {
     const dk = d.k || UI.day, x = peekD(dk).x[+d.i]; if (!x) return;
-    openSheet({ type: 'xadd', dk, ei: +d.i, n: x.n, k: x.k || '', p: x.p || '', g: x.g || '', its: itsCopy(x.its), fe: !!x.fe, rm: !!x.rm, oi: !!x.oi, pl: (x.pl || []).slice(), sa: x.sa !== undefined ? x.sa : x.na !== undefined ? +(x.na * 2.5).toFixed(2) : undefined, fs: x.fs, sf: x.sf, f: x.f });
+    openSheet({ type: 'xadd', dk, ei: +d.i, n: x.n, k: x.k || '', p: x.p || '', g: x.g || '', its: itsCopy(x.its), fe: !!x.fe, rm: !!x.rm, oi: !!x.oi, pl: (x.pl || []).slice(), pg: x.pg ? Object.assign({}, x.pg) : null, sa: x.sa !== undefined ? x.sa : x.na !== undefined ? +(x.na * 2.5).toFixed(2) : undefined, fs: x.fs, sf: x.sf, f: x.f });
     const it = amtItem(x); if (it) { SH.lk = it; renderSheet(); lkFill(it.g); }
   },
   // 3.32.1: the same again (a second cup of tea), as a copy logged on the same day
@@ -12315,7 +12601,7 @@ function fxBenefits() {
       fxRes('ebrahim'), lock(['alcohol', 'sleep'], gap !== null && gap > 0.15 ? `fewer of those shorter nights after drinking: on your own logs they cost about ${fmtHM(gap)}.` : 'fewer of the broken nights that heavier evenings bring.'), ['sleep', 'alcohol']);
   }
   // skin: colour, vitamin D and skincare, sleep
-  const skinH = habits().filter(h => h.ids.some(x => x === 'skin' || x === 'vitd') || /skin|vitamin d/i.test(h.n)), co = fxNowAvg(M('colours')), hs = skinH.map(h => ({ h, m: M('h:' + h.id) })).filter(x => x.m), hv = hs.map(x => ({ n: x.h.n, v: fxNowAvg(x.m) })).filter(x => x.v !== null);
+  const skinH = habits().filter(h => h.ids.some(x => x === 'skin' || x === 'moist' || x === 'vitd') || /skin|retinol|moistur|vitamin d/i.test(h.n)), co = fxNowAvg(M('colours')), hs = skinH.map(h => ({ h, m: M('h:' + h.id) })).filter(x => x.m), hv = hs.map(x => ({ n: x.h.n, v: fxNowAvg(x.m) })).filter(x => x.v !== null);
   if (co !== null || hv.length) {
     const st = co !== null && co >= set.colourGoal - 0.25 && hv.every(x => x.v >= 80) ? 'ok' : co !== null && co >= set.colourGoal - 1 ? 'mid' : 'off';
     row('colours', 'Skin', st, `${co !== null ? `${oneDp(co)} of ${set.colourGoal} colour groups a week.` : ''}${hv.length ? ` ${hv.map(x => `${x.n} ${Math.round(x.v)}% of days`).join('; ')}.` : ''}`,
@@ -12411,8 +12697,9 @@ function pcDecode(txt) {
   o.items.slice(0, 12).forEach(it => {
     if (!isObj(it)) return;
     const pl = []; (Array.isArray(it.pl) ? it.pl : []).forEach(x => { const id = pcPlant(x); if (id) { if (!pl.includes(id)) pl.push(id); } else miss.push(String(x)); });
-    const sh = pcSh(it.sh, num);
-    items.push({ ...(sh ? { sh } : {}), n: String(it.n || 'Something').slice(0, 80), k: num(it.k, 5000) || 0, p: num(it.p, 400) || 0, f: num(it.f, 150), sa: num(it.sa, 40), fs: num(it.fs, 300), sf: num(it.sf, 200), g: num(it.g, 5000) || undefined, pl, fe: !!it.fe, rm: !!it.rm, oi: !!it.oi, ...(it.dy !== undefined ? { dy: !!it.dy } : {}) });
+    const sh = pcSh(it.sh, num), pg = {};
+    if (isObj(it.pg)) Object.keys(it.pg).forEach(x => { const id = pcPlant(x), g = num(it.pg[x], 2000); if (!id) { miss.push(String(x)); return; } if (g) pg[id] = Math.round(((pg[id] || 0) + g) * 10) / 10; });
+    items.push({ ...(sh ? { sh } : {}), ...(Object.keys(pg).length ? { pg } : {}), n: String(it.n || 'Something').slice(0, 80), k: num(it.k, 5000) || 0, p: num(it.p, 400) || 0, f: num(it.f, 150), sa: num(it.sa, 40), fs: num(it.fs, 300), sf: num(it.sf, 200), g: num(it.g, 5000) || undefined, pl, fe: !!it.fe, rm: !!it.rm, oi: !!it.oi, ...(it.dy !== undefined ? { dy: !!it.dy } : {}) });
   });
   if (!items.length) return { err: "That code didn't have any food in it." };
   const d = DAY_KEY.test(o.d || '') && o.d <= todayKey() ? o.d : null, s = SLOTS.includes(o.s) ? o.s : null;
@@ -12421,7 +12708,7 @@ function pcDecode(txt) {
 // several items as one entry: figures summed, plants pooled, fermented, red meat or oily fish if any part is
 function pcOne(pc) {
   const its = pc.items, sum = f => { const v = its.map(x => x[f]).filter(x => x !== undefined); return v.length ? +v.reduce((a, b) => a + b, 0).toFixed(f === 'k' ? 0 : 1) : undefined; };
-  return { n: pc.n || joinAnd(its.map(x => x.n)), k: Math.round(sum('k') || 0), p: sum('p') || 0, f: sum('f'), sa: sum('sa'), fs: sum('fs'), sf: sum('sf'), pl: [...new Set(its.flatMap(x => x.pl))], fe: its.some(x => x.fe), rm: its.some(x => x.rm), oi: its.some(x => x.oi), g: its.length === 1 ? its[0].g : itsTot(itsClean(its)).g || undefined, its: its.length > 1 ? itsClean(its) : null };
+  return { n: pc.n || joinAnd(its.map(x => x.n)), k: Math.round(sum('k') || 0), p: sum('p') || 0, f: sum('f'), sa: sum('sa'), fs: sum('fs'), sf: sum('sf'), pl: [...new Set(its.flatMap(x => x.pl))], fe: its.some(x => x.fe), rm: its.some(x => x.rm), oi: its.some(x => x.oi), pg: pgSum(its), g: its.length === 1 ? its[0].g : itsTot(itsClean(its)).g || undefined, its: its.length > 1 ? itsClean(its) : null };
 }
 // the meals still to come on a day, any of which a pasted meal could stand in for
 function pcSlots(dk) {
@@ -12453,7 +12740,7 @@ function pcApply(raw) {
   if (r.err) { SH.pc = null; SH.pcErr = r.err; renderSheet(); return true; }
   const one = pcOne(r);
   SH.pc = r; SH.pcErr = null; SH.pcWhere = null; SH.pcShop = {}; if (r.d) SH.dk = r.d;
-  Object.assign(SH, { n: one.n, k: one.k, p: one.p, sa: one.sa, fs: one.fs, sf: one.sf, f: one.f, g: one.g || '', its: itsCopy(one.its), pl: one.pl.slice(), fe: one.fe, rm: one.rm, oi: one.oi, lk: null, lq: '', off: null, xk0: 0 });
+  Object.assign(SH, { n: one.n, k: one.k, p: one.p, sa: one.sa, fs: one.fs, sf: one.sf, f: one.f, g: one.g || '', its: itsCopy(one.its), pl: one.pl.slice(), pg: one.pg ? Object.assign({}, one.pg) : null, fe: one.fe, rm: one.rm, oi: one.oi, lk: null, lq: '', off: null, xk0: 0 });
   renderSheet(); XK0 = one.k || null; toast(r.items.length > 1 ? `Read ${r.items.length} items from the code` : 'Read the code');
   return true;
 }
@@ -12474,7 +12761,7 @@ Object.assign(ACT, {
     if (!SH.pcWhere || SH.pcWhere === 'x') { ACT.xsave(); if (shopMsg) toast(shopMsg, 3200); return; }
     const s = SH.pcWhere, day = D(dk), was = R[day.sl[s]] ? R[day.sl[s]].n : day.cu[s] ? day.cu[s].n : '';
     const e = Object.assign({ n: SH.n || 'Something else', k: +SH.k || 0, p: +SH.p || 0, at: todayKey() }, labelOut(SH));
-    if (SH.pl.length) e.pl = SH.pl.slice(); if (SH.fe) e.fe = true; Object.assign(e, mfOut(SH)); if (+SH.g > 0 && +SH.g < 10000) e.g = Math.round(+SH.g * 10) / 10;
+    if (SH.pl.length) e.pl = SH.pl.slice(); { const pgc = pgClean(SH.pg); if (pgc) e.pg = pgc; } if (SH.fe) e.fe = true; Object.assign(e, mfOut(SH)); if (+SH.g > 0 && +SH.g < 10000) e.g = Math.round(+SH.g * 10) / 10;
     if (SH.its && SH.its.length > 1) { e.its = itsClean(SH.its); const tg = itsTot(e.its).g; if (tg > 0) e.g = tg; else delete e.g; }
     setSlot(dk, s, '@c'); day.cu[s] = e; day.done[s] = { c: 1 };
     foodPut(S, e, dk); save(); closeSheet(); render();
@@ -12743,9 +13030,9 @@ function fsRender() {
   if (!FS) { root.innerHTML = ''; return; }
   const n = FS.slides.length, i = FS.si = Math.max(0, Math.min(FS.si, n - 1)), s = FS.slides[i], last = i === n - 1;
   const tone = s.t === 'intro' || s.t === 'map' ? 'focus' : s.t === 'end' ? 'score' : s.st === 'ok' ? 'ok' : s.st === 'go' ? 'mid' : 'intro';
-  root.innerHTML = `<div class="wz rv rvshow fsshow s-${tone}" role="dialog" aria-modal="true" aria-label="This week's focus" ${FS.fresh ? '' : 'style="animation:none"'}>
+  root.innerHTML = `<div class="wz rv rvshow fsshow s-${tone}" role="dialog" aria-modal="true" aria-label="${esc(FS.lab || "This week's focus")}" ${FS.fresh ? '' : 'style="animation:none"'}>
     <div class="shtop"><div class="shprog" style="grid-template-columns:repeat(${n},1fr)">${FS.slides.map((_, j) => `<i class="${j < i ? 'done' : j === i ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="shbar"><span class="small">This week's focus · ${i + 1} of ${n}</span><button class="iconbtn" data-a="fsclose" aria-label="Close">${ic('x')}</button></div></div>
+      <div class="shbar"><span class="small">${esc(FS.lab || "This week's focus")} · ${i + 1} of ${n}</span><button class="iconbtn" data-a="fsclose" aria-label="Close">${ic('x')}</button></div></div>
     <div class="shbody ${FS.anim ? (FS.dir > 0 ? 'in-r' : 'in-l') : ''}" id="fs-body" aria-live="polite">${fsSlide(s)}</div>
     <div class="wz-foot"><button class="btn" data-a="fsback">${i ? 'Back' : 'Close'}</button><button class="btn primary" data-a="fsnext">${last ? (s.auto ? 'Lock them in' : 'Done') : 'Next'}</button></div></div>`;
   FS.fresh = false; FS.anim = false;
@@ -12756,6 +13043,67 @@ function fsRender() {
   body.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
   body.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); if (dx < 0) ACT.fsnext(); else ACT.fsback(); } });
 }
+/* 3.37: your patterns over the last six months: big days and what comes before them, drink types and the day
+   after, what keeps running short, and what to try. A big day is 3,000+ kcal of food or half as much again as
+   the day's target. Nothing is claimed without enough days behind it */
+const PT_BIG = 3000, PT_MIN = 4;
+const ptBig = c => c && c.hasPlan && (c.planK >= PT_BIG || c.planK >= 1.5 * Math.max(1, c.B || c.T));
+function ptDrinkCats(k) {
+  const o = outOf(S.days[k]); if (!o || !o.drinks) return [];
+  const cat = new Set(), mine = {}; (S.myDrinks || []).forEach(m => { mine[m.id] = m; });
+  Object.keys(o.drinks).forEach(id => { if (!(o.drinks[id] > 0)) return; const m = mine[id], g = m ? (MD_TYPES[m.t] || MD_TYPES.other)[2] : DR[id] ? DR[id].g : null; if (!g || g === 'snack' || id === 'nolo') return; cat.add(g === 'pint' ? 'beer' : g === 'wine' ? 'wine' : 'spirits'); });
+  return [...cat];
+}
+const PT_CAT = { beer: 'Beer and cider', wine: 'Wine and fizz', spirits: 'Spirits and cocktails' };
+function fsPat() {
+  const tk = todayKey(), from = addDays(tk, -182) > foodFrom() ? addDays(tk, -182) : foodFrom(), days = [];
+  eachDay(from, addDays(tk, -1), k => { const c = dcc(k); if (c && c.hasPlan) days.push({ k, c, big: ptBig(c) }); });
+  if (days.length < 14) return null;
+  const big = days.filter(d => d.big), rest = days.filter(d => !d.big), sl = [];
+  const avgK = a => (a.length ? a.reduce((s, d) => s + d.c.planK, 0) / a.length : 0);
+  const recent = big.filter(d => d.k >= addDays(tk, -56)).length / 8, before = big.filter(d => d.k < addDays(tk, -56)).length / Math.max(1, (days.filter(d => d.k < addDays(tk, -56)).length) / 7);
+  // 1 the headline
+  sl.push({ t: 'pat', tag: 'Your patterns · last 6 months', k: 'kcal', big: String(big.length), bigs: `big day${big.length === 1 ? '' : 's'} in ${days.length} logged`, h: big.length ? `About ${oneDp((big.length / days.length) * 7)} a week, at ${fmtN(avgK(big))} kcal on average` : 'No big days at all',
+    p: big.length ? `Everything else averaged ${fmtN(avgK(rest))} kcal. ${days.filter(d => d.k < addDays(tk, -56)).length >= 28 ? `Over the last 8 weeks it's been ${oneDp(recent)} a week, against ${oneDp(before)} before that.` : ''}` : 'Nothing over 3,000 kcal, or half as much again as the day\'s target, in the days logged.' });
+  // 2 what comes before them
+  const F = [
+    ['out', 'A night out the evening before', d => { const y = addDays(d.k, -1); return y in S.alc ? +S.alc[y] >= 1 : !!outOf(S.days[y]); }],
+    ['sleep', 'Under 6½ hours of sleep the night before', d => { const s = (S.ck[d.k] || {}).sl; return s ? s < 6.5 : null; }],
+    ['wkend', 'Saturday or Sunday', d => dayIndex(d.k) >= 5],
+    ['same', 'Drinking that same evening', d => (d.k in S.alc ? +S.alc[d.k] >= 1 : !!outOf(S.days[d.k]))],
+    ['train', 'A training day', d => noseTrained(d.k)]
+  ];
+  const fx = F.map(([id, n, fn]) => { const r = a => { const v = a.map(fn).filter(x => x !== null && x !== undefined); return v.length >= 5 ? { r: v.filter(Boolean).length / v.length, n: v.length } : null; }; return { id, n, b: r(big), o: r(rest) }; })
+    .filter(f => f.b && f.o).map(f => Object.assign(f, { d: f.b.r - f.o.r })).sort((a, b) => b.d - a.d);
+  const strong = fx.filter(f => f.d >= 0.15 && f.b.r >= 0.3);
+  sl.push({ t: 'pat', tag: 'Before big days', k: 'check', h: big.length < PT_MIN ? 'Too few big days to see a pattern' : strong.length ? `${strong[0].n} comes up most` : 'Nothing stands out before them',
+    html: big.length >= PT_MIN && fx.length ? `<div class="ptlist">${fx.slice(0, 4).map(f => `<div class="ptr"><span>${esc(f.n)}</span><b>${pctS(f.b.r, 1)}</b><small>of big days · ${pctS(f.o.r, 1)} of others</small></div>`).join('')}</div>` : '',
+    p: big.length < PT_MIN ? `There ${big.length === 1 ? 'was one' : `were ${big.length}`} in the last six months; this needs at least ${PT_MIN}.` : strong.length ? `${strong.length > 1 ? `${strong[1].n} is next.` : ''} The first figure is how often it was true on a big day, the second on every other day.` : 'Each of these was about as common on ordinary days, so none of them looks like a trigger.' });
+  // 3 drink types and the next day
+  const nights = days.filter(d => ptDrinkCats(d.k).length), nextOf = d => days.find(x => x.k === addDays(d.k, 1));
+  const dryNext = days.filter(d => { const y = addDays(d.k, -1); return !(+S.alc[y] > 0) && !outOf(S.days[y]); });
+  const cats = Object.keys(PT_CAT).map(c => { const ns = nights.filter(d => ptDrinkCats(d.k).includes(c)), nx = ns.map(nextOf).filter(Boolean); return { c, n: ns.length, u: ns.reduce((a, d) => a + (+S.alc[d.k] || 0), 0) / Math.max(1, ns.length), k: avgK(nx), bigR: nx.length ? nx.filter(d => d.big).length / nx.length : 0, nn: nx.length }; }).filter(x => x.nn >= 3);
+  const base = avgK(dryNext), worst = cats.slice().sort((a, b) => b.k - a.k)[0];
+  sl.push({ t: 'pat', tag: 'Drink types and the next day', k: 'alcohol', h: cats.length ? (worst.k - base >= 250 ? `${PT_CAT[worst.c]} nights are followed by the biggest days` : 'The next day looks much the same whatever the drink') : 'Not enough nights out to compare yet',
+    html: cats.length ? `<div class="ptlist">${cats.map(x => `<div class="ptr"><span>${PT_CAT[x.c]} <small>${x.n} night${x.n === 1 ? '' : 's'}, ${oneDp(x.u)} units</small></span><b>${fmtN(x.k)}</b><small>kcal next day · ${pctS(x.bigR, 1)} big</small></div>`).join('')}<div class="ptr base"><span>After a dry night</span><b>${fmtN(base)}</b><small>kcal</small></div></div>` : '',
+    p: cats.length ? 'Each night counts towards every type drunk on it, so a night of beer and then shots shows under both. Units are the average for those nights.' : 'Each drink type needs three nights with a logged day after before it shows here.' });
+  // 4 what keeps running short
+  const L = MCACHE || (MCACHE = metrics()), short = L.map(m => { try { return trWinRow(m, '4w'); } catch (e) { return null; } }).filter(x => x && !x.info && (x.st === 'off' || x.st === 'mid')).sort((a, b) => TR_ORD[a.st] - TR_ORD[b.st]);
+  sl.push({ t: 'pat', tag: 'Running short', k: 'fibre', h: short.length ? `${short.length === 1 ? 'One thing' : `${short.length} things`} below where they should be` : 'Nothing running short over the last 4 weeks',
+    html: short.length ? `<div class="ptlist">${short.slice(0, 5).map(x => `<div class="ptr">${stDot(x.st)}<span>${esc(x.m.n)}</span><b>${x.now ? esc(x.now.txt) : '–'}</b><small>${esc(trGoal(x.m))}</small></div>`).join('')}</div>` : '',
+    p: 'Averages over the last 4 weeks, against your goals.' });
+  // 5 try this
+  const TRY = { out: 'Plan the day after a night out before it: breakfast and lunch decided, so the big meal isn’t chosen hungover.', sleep: 'After a short night, eat a proper protein breakfast early; short sleep pushes appetite up through the day.', wkend: 'Put the weekend’s meals on the plan on Friday, the same as weekdays.', same: 'On nights out, eat dinner before the first drink and leave the late food out of it.', train: 'On training days, move some of the food earlier: a bigger lunch and a snack after the session.',
+    plants: 'Add one new plant to each meal: seeds, herbs or a different veg all count.', fibre: 'Swap one white carb a day for oats, beans or wholegrain.', protein: 'Top up the lightest meal with yoghurt, kefir or eggs.', ferm: 'Kefir or yoghurt with breakfast covers fermented most days.', fish: 'Put salmon or mackerel on the plan twice a week.', run: 'Book the two runs into the week now, on the days you’re home earliest.', lift: 'Fix the lifting sessions to set days and keep them short if that’s what gets them done.', sleep2: 'Set a cut-off for screens and caffeine and keep it on weeknights.', alcohol: 'Pick the nights out at the start of the week and keep the others dry.', satfat: 'Go easy on cheese and butter at lunch, where most of it comes from.', sodium: 'Go easy on stock, soy and cheese; most salt comes in sauces and bread.', sugar: 'Keep sweet snacks to after a meal rather than between meals.' };
+  const tries = [];
+  strong.slice(0, 2).forEach(f => { if (TRY[f.id]) tries.push(TRY[f.id]); });
+  if (cats.length && worst.k - base >= 250) tries.push(`On ${PT_CAT[worst.c].toLowerCase()} nights, set the number of drinks before going out.`);
+  short.forEach(x => { const id = x.m.id === 'sleep' ? 'sleep2' : x.m.id; if (TRY[id] && tries.length < 3 && !tries.includes(TRY[id])) tries.push(TRY[id]); });
+  sl.push({ t: 'pat', tag: 'Try this', k: 'star', h: tries.length ? `${['', 'One thing', 'Two things', 'Three things'][Math.min(3, tries.length)]} to try` : 'Keep doing what you’re doing',
+    html: tries.length ? `<ol class="pttry">${tries.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '', p: tries.length ? 'Picked from the patterns on the slides before.' : 'Nothing in the last six months points to a change.' });
+  return sl;
+}
+Object.assign(ACT, { ptopen() { TC = null; MCACHE = null; const sl = fsPat(); if (!sl) { toast('Log a couple of weeks of food first'); return; } FS = { slides: sl, si: 0, fresh: true, anim: false, dir: 1, lab: 'Your patterns' }; fsRender(); syncHistory(); } });
 function fsClose() { if (!FS) return; FS = null; fsRender(); if (!WZ && !PM && !SH && !RV) document.body.style.overflow = ''; syncHistory(); }
 Object.assign(ACT, {
   fsopen() { TC = null; MCACHE = null; const sl = fsSlides(); if (!sl) return; FS = { slides: sl, si: 0, fresh: true, anim: false, dir: 1 }; fsRender(); syncHistory(); },
@@ -13346,6 +13694,7 @@ function noseTrends() {
   const srcs = [...new Set(rows.concat(wk).filter(f => f.res).map(f => f.res.s))];
   return `<section class="wsum nosetr" id="tr-nose"><div class="nshead">${idl(shArt('nose', 52))}<div><div class="eyebrow">Nose · what works for you</div><b>${head}</b><small>${esc(sub)}</small></div></div>
     ${noseLine(rated)}
+    ${noseSymPat()}
     <p class="small" style="margin:0"><b>${nC} clear finding${nC === 1 ? '' : 's'}, ${nL} leaning</b>, ${nE} still too early. Checked against blockage, smell, dryness, crusting and draining each morning, and the night's sleep, with the weather in New Cross alongside your own habits.</p>
     ${tabs}
     ${rows.length ? `<div class="nlist">${rows.map(nlRow).join('')}</div>` : `<p class="small muted" style="margin:0">Nothing to compare yet for ${(NOSE_OUT.find(o => o[0] === out) || [0, ''])[1].toLowerCase()}}.</p>`}
@@ -13355,6 +13704,70 @@ function noseTrends() {
     ${imp.length ? `<p class="small muted" style="margin:0">Plus ${imp.length} day${imp.length === 1 ? '' : 's'} from the nose app's log, before mornings were rated, so they're left out of the averages.</p>` : ''}
     ${srcs.length ? `<p class="small muted" style="margin:0;font-style:italic">${srcs.map(esc).join(' · ')}</p>` : ''}</section>`;
 }
+/* 3.37: which symptoms come up, on which days, together, and for each one: how long it lasts, drinks the night
+   before, the season, and what's gone with fewer of them. Each comparison needs 5+ mornings on both sides */
+const nsName = id => (NOSE_SYM_ALL.find(s => s.id === id) || { t: id }).t;
+function nsMorn() {
+  const tk = todayKey(), out = {};
+  Object.keys(S.nose).forEach(k => { const e = S.nose[k]; if (k > tk || !isObj(e)) return; const sy = new Set(e.sy || []); (e.rd || []).forEach(r => (r.sy || []).forEach(x => sy.add(x))); if (!e.r && !sy.size) return; out[k] = [...sy].filter(x => NOSE_SYM_ALL.some(s => s.id === x)); });
+  return out;
+}
+const NS_MIN = 5, pctS = (a, b) => `${Math.round((a / Math.max(1, b)) * 100)}%`;
+function nsDetail(x, M, ks) {
+  const seen = ks.filter(k => M[k].includes(x)), n = ks.length, lines = [];
+  lines.push(`<b>${seen.length} of ${n} mornings</b> (${pctS(seen.length, n)})${seen.length ? `, last on ${fmtDay(seen[seen.length - 1])}` : ''}.`);
+  // runs of days in a row
+  const runs = []; let r = 0; seen.forEach((k, i) => { r = i && addDays(seen[i - 1], 1) === k ? r + 1 : 1; if (i === seen.length - 1 || addDays(k, 1) !== seen[i + 1]) runs.push(r); });
+  if (runs.length >= 3) { const av = runs.reduce((a, b) => a + b, 0) / runs.length, mx = Math.max(...runs); lines.push(av < 1.5 ? `Usually one morning at a time${mx > 1 ? ` (the longest run was ${mx} days)` : ''}.` : `Tends to last ${av.toFixed(1)} mornings in a row; the longest run was ${mx}.`); }
+  // drinks the night before
+  const aft = ks.filter(k => (+S.alc[addDays(k, -1)] || 0) >= 3), dry = ks.filter(k => addDays(k, -1) in S.alc && !(+S.alc[addDays(k, -1)] > 0));
+  if (aft.length >= NS_MIN && dry.length >= NS_MIN) { const a = aft.filter(k => M[k].includes(x)).length / aft.length, b = dry.filter(k => M[k].includes(x)).length / dry.length; lines.push(`After 3+ units: ${pctS(a, 1)} of ${aft.length} mornings; after a dry night: ${pctS(b, 1)} of ${dry.length}.${Math.abs(a - b) >= 0.15 ? (a > b ? ' More likely after drinking.' : ' Less likely after drinking.') : ' About the same either way.'}`); }
+  // season
+  const SEA = [['winter', [12, 1, 2]], ['spring', [3, 4, 5]], ['summer', [6, 7, 8]], ['autumn', [9, 10, 11]]];
+  const sea = SEA.map(([nm, ms]) => { const d = ks.filter(k => ms.includes(+k.slice(5, 7))); return { nm, n: d.length, r: d.length ? d.filter(k => M[k].includes(x)).length / d.length : 0 }; }).filter(s => s.n >= NS_MIN);
+  if (sea.length >= 2) { const hi = sea.reduce((a, b) => (b.r > a.r ? b : a)), lo = sea.reduce((a, b) => (b.r < a.r ? b : a)); lines.push(hi.r - lo.r >= 0.15 ? `Most in ${hi.nm} (${pctS(hi.r, 1)} of mornings), least in ${lo.nm} (${pctS(lo.r, 1)}).` : `No season stands out (${sea.map(s => `${s.nm} ${pctS(s.r, 1)}`).join(', ')}).`); }
+  // habits the night or day before
+  const hl = [];
+  habits().forEach(h => {
+    const yes = ks.filter(k => habitVal(h, k) === 1), no = ks.filter(k => habitVal(h, k) === 0); if (yes.length < NS_MIN || no.length < NS_MIN) return;
+    const a = yes.filter(k => M[k].includes(x)).length / yes.length, b = no.filter(k => M[k].includes(x)).length / no.length;
+    if (Math.abs(a - b) >= 0.15) hl.push({ d: a - b, t: `${h.n}: ${pctS(a, 1)} of ${yes.length} mornings with it, ${pctS(b, 1)} of ${no.length} without` });
+  });
+  hl.sort((a, b) => a.d - b.d);
+  if (hl.length) lines.push(`<span class="nshl"><b>${hl[0].d < 0 ? 'Goes with fewer of them' : 'Goes with more of them'}:</b> ${esc(hl.slice(0, 3).map(h => h.t).join('; '))}.</span>`);
+  else if (seen.length >= NS_MIN) lines.push('<span class="muted">None of your check-in habits makes a clear difference to this one yet.</span>');
+  const na = NA[x], tip = na && Array.isArray(na.now) ? na.now.slice(0, 2) : [];
+  return `<div class="nsdet">${lines.map(l => `<p>${l}</p>`).join('')}${tip.length ? `<p class="nstip"><b>On the day, from the guide:</b> ${esc(tip.join(' '))}</p>` : ''}</div>`;
+}
+function noseSymPat() {
+  const M = nsMorn(), ks = Object.keys(M).sort(), n = ks.length;
+  if (n < NS_MIN) return '';
+  const cnt = {}; ks.forEach(k => M[k].forEach(x => { cnt[x] = (cnt[x] || 0) + 1; }));
+  const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 6);
+  const head = '<div class="eyebrow">Symptoms: which, when and together</div>';
+  if (!top.length) return `${head}<p class="small muted" style="margin:0">No symptoms picked on any of ${n} mornings.</p>`;
+  const mx = cnt[top[0]], withAny = ks.filter(k => M[k].length).length;
+  const rows = top.map(x => { const open = UI.nsym === x; return `<div class="nsp ${open ? 'open' : ''}"><button class="nsprow" data-a="nsym1" data-v="${x}" aria-expanded="${open}"><span class="t">${esc(nsName(x))}</span><span class="b"><i style="width:${((cnt[x] / mx) * 100).toFixed(0)}%"></i></span><span class="n">${cnt[x]}</span>${ic('chev', false, 'chev')}</button>${open ? nsDetail(x, M, ks) : ''}</div>`; }).join('');
+  const wd = Array.from({ length: 7 }, () => [0, 0]); ks.forEach(k => { const i = dayIndex(k); wd[i][1]++; if (M[k].length) wd[i][0]++; });
+  const wr = wd.map(([a, b]) => (b ? a / b : null));
+  const strip = `<div class="nwd">${wd.map(([a, b], i) => `<span style="--a:${b ? (0.12 + 0.88 * (a / b)).toFixed(2) : 0}"><small>${DOW[i].slice(0, 2)}</small><b>${b ? pctS(a, b) : '–'}</b></span>`).join('')}</div>`;
+  const ok = wr.map((r, i) => [r, i]).filter(([r, i]) => r !== null && wd[i][1] >= 3);
+  let wline = '';
+  if (ok.length >= 3) { const hi = ok.reduce((a, b) => (b[0] > a[0] ? b : a)), lo = ok.reduce((a, b) => (b[0] < a[0] ? b : a)); wline = hi[0] - lo[0] >= 0.2 ? `Worst on ${DOWL[hi[1]]}s (${pctS(hi[0], 1)} of mornings), best on ${DOWL[lo[1]]}s (${pctS(lo[0], 1)}).` : 'No day of the week stands out.'; }
+  const pr = {}; ks.forEach(k => { const a = M[k].slice().sort(); for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) { const key = `${a[i]}|${a[j]}`; pr[key] = (pr[key] || 0) + 1; } });
+  const pairs = Object.entries(pr).filter(([, c]) => c >= 3).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return `${head}<p class="small" style="margin:0">Symptoms on <b>${withAny} of ${n} mornings</b> logged. Tap one for when it comes and what goes with it.</p>
+    <div class="nsplist">${rows}</div>
+    <div class="eyebrow" style="margin-top:2px">Share of mornings with any symptom, by day</div>${strip}${wline ? `<p class="small" style="margin:0">${esc(wline)}</p>` : ''}
+    ${pairs.length ? `<div class="eyebrow" style="margin-top:2px">Often together</div><ul class="nspair">${pairs.map(([k, c]) => { const [a, b] = k.split('|'); return `<li><b>${esc(nsName(a))}</b> with <b>${esc(nsName(b))}</b><span>${c} mornings</span></li>`; }).join('')}</ul>` : ''}`;
+}
+Object.assign(ACT, {
+  plantsrc(d) { openSheet({ type: 'plantsrc', v: d.v, st: d.st || startOf(todayKey()) }); },
+  restwk(d) { openSheet({ type: 'restwk', v: d.v, k: UI.day }); },
+  filtdone() { const tk = todayKey(); S.filt = Object.assign(S.filt || {}, { done: tk }); delete S.filt.snz; save(); render(); toast(`Next clean: ${fmtDay(addDays(tk, FILT_DAYS))}`); },
+  filtsnz() { S.filt = Object.assign(S.filt || {}, { snz: todayKey() }); save(); render(); toast('It comes back tomorrow'); }
+});
+Object.assign(ACT, { nsym1(d) { UI.nsym = UI.nsym === d.v ? null : d.v; render(); } });
 // the weather at the time of each reading: the morning check-in counts as 8am. Split into thirds of your own
 // readings, so each row has enough to go on
 const WXG = [['dp', 'Air', ['Driest', 'Middle', 'Dampest'], 'dew point', '°C', ['driest air', 'dampest air']], ['t', 'Temperature', ['Coldest', 'Middle', 'Warmest'], '', '°C', ['coldest weather', 'warmest weather']], ['pm', 'PM2.5 pollution', ['Cleanest', 'Middle', 'Dirtiest'], '', '', ['cleanest air', 'dirtiest air']]];
@@ -14271,6 +14684,8 @@ function gmAimsHtml(k) {
 function gmDoneHtml(k) {
   const x = gmDay(k), T = gmTotal(), sk = gmStreak(), e = G().d[k] || {}, tier = x.tier;
   const items = x.items.filter(i => i.max > 0 || i.got !== 0).sort((a, b) => b.got - a.got);
+  // 3.37: what went well first; what didn't, in grey underneath with no minus signs, and one small total for it
+  const wins = items.filter(i => i.got > 0), next = items.filter(i => i.got <= 0), lost = next.reduce((a, i) => a - Math.min(0, i.got), 0);
   const pct = Math.round(x.pct * 100), head = gmPick(GM_HEAD[tier], k);
   const okN = x.items.filter(i => i.st === 'ok').length, now = k === todayKey();
   const sub = tier === 'bad' ? `${okN ? `${nWord(okN, 'aim')} still met. ` : ''}Here's what went well and what slipped${now && !sk ? '; the streak starts again tomorrow' : ''}:` : tier === 'great' ? `${nWord(okN, 'aim')} met${now && sk ? `, and the streak's alive: ${ic('flame', true)}<b>${nWord(sk, 'day')}</b>` : ''}.` : `${nWord(okN, 'aim')} met.${now ? (sk ? ` Streak: ${ic('flame', true)}<b>${sk}</b>` : ' Under 60% of the points, so the streak starts again.') : ''}`;
@@ -14290,7 +14705,8 @@ function gmDoneHtml(k) {
     <div class="gmring" style="--p:${pct}"><span><b>${fmtN(x.got)}</b><small>of ${x.max} pts</small></span></div>
     <p class="gmsub">${sub}</p>
     ${news.join('')}
-    <div class="gmlist">${items.map(i => `<div class="gmaim"><span class="gmart">${shArt(i.art, 36)}</span><span class="gmt"><b>${esc(i.n)}</b>${i.line ? `<small>${esc(i.line)}</small>` : ''}</span><span class="gmpts ${i.got < 0 ? 'neg' : i.got === 0 ? 'nil' : ''}">${i.got > 0 ? '+' : i.got < 0 ? '−' : ''}${Math.abs(i.got)}</span></div>`).join('')}</div>
+    ${wins.length ? `<div class="gmlist">${wins.map(i => `<div class="gmaim"><span class="gmart">${shArt(i.art, 36)}</span><span class="gmt"><b>${esc(i.n)}</b>${i.line ? `<small>${esc(i.line)}</small>` : ''}</span><span class="gmpts">+${i.got}</span></div>`).join('')}</div>` : ''}
+    ${next.length ? `<div class="gmnext"><span class="eyebrow">${now && !e.c ? 'Still to come or next time' : 'Next time'}</span>${next.map(i => `<div class="gmaim nx"><span class="gmart">${shArt(i.art, 28)}</span><span class="gmt"><b>${esc(i.n)}</b>${i.line ? `<small>${esc(i.line)}</small>` : ''}</span></div>`).join('')}${lost ? `<p class="gmlost">${nWord(lost, 'point')} off for these</p>` : ''}</div>` : ''}
     ${tm ? `<div class="gmjob"><span class="eyebrow">Tomorrow's job</span><p>${tm}</p></div>` : ''}
     <div class="gmrow"><span class="small"><b>Level ${T.lv}</b> · ${esc(T.name)}</span><span class="small">${fmtN(T.pts)} / ${fmtN(T.next)}</span></div>
     <div class="gmbar"><i style="width:${(prog * 100).toFixed(1)}%"></i></div>

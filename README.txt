@@ -1,4 +1,4 @@
-THIRTY PLANTS 3.36.0: putting it on your Android phone
+THIRTY PLANTS 3.37.0: putting it on your Android phone
 
 The app has to be opened from a web address (not as a file) for Chrome to install it.
 Free route with GitHub Pages:
@@ -104,3 +104,12 @@ Extras and added meals have a Move button to put them on another day, and added 
 Each exercise can have its own kit (Vitruvian, dumbbells or bodyweight), in a planned session or one under way.
 Trends tabs are Week, 4 weeks, 12 months and All, with the dates and comparison spelled out and each row as three
 numbers. The morning aims are plum, as is the splash screen; the check-in on Today stands out more.
+
+Plant grams, patterns and checks (3.37): codes can now carry the grams of each plant. One food with 5g of a
+plant (1g of a herb or spice) counts it; smaller amounts are kept aside and count once the week's add up to that.
+Tap a plant chip in Progress > Plant points or the week's plant list to see what it came in and how much. Tap
+sugar, sodium or sat fat on Today for what the rest of the week has left. Progress shows a status bar, and on
+12 months and All a tile per measure with its monthly trend. Your patterns (Progress) goes through big days,
+drink types, what runs short and what to try. The nose card lists symptoms by how often, by weekday, together,
+and per symptom. Skincare is now Retinol (keeping its history) and Moisturiser (from now). The air purifier
+filter is due every 2 weeks from the day this version goes on, with Done and Tomorrow on Today.
