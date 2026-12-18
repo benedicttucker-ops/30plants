@@ -1,4 +1,4 @@
-THIRTY PLANTS 3.37.0: putting it on your Android phone
+THIRTY PLANTS 3.37.1: putting it on your Android phone
 
 The app has to be opened from a web address (not as a file) for Chrome to install it.
 Free route with GitHub Pages:
@@ -113,3 +113,7 @@ sugar, sodium or sat fat on Today for what the rest of the week has left. Progre
 drink types, what runs short and what to try. The nose card lists symptoms by how often, by weekday, together,
 and per symptom. Skincare is now Retinol (keeping its history) and Moisturiser (from now). The air purifier
 filter is due every 2 weeks from the day this version goes on, with Done and Tomorrow on Today.
+
+Drinks in codes (3.37.1): a code from Claude can now carry drinks as well as food. Paste it as usual: the drinks go
+into that day's night out (a planned night takes them instead of its planned drinks; a logged night adds them), and
+any drink you haven't had before joins your drinks list. Units come from size and strength.

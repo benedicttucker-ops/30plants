@@ -2413,6 +2413,10 @@ button.pchip { cursor: pointer; font: inherit; }
 .ptr > small { grid-column: 1 / 4; color: var(--muted); font-size: 12px; }
 .ptr.base { background: transparent; border: 1px dashed var(--line); }
 .pttry { text-align: left; max-width: 420px; margin: 0 auto; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+
+/* 3.37.1 */
+.pcdr { margin-top: 8px; }
+.pcdr > b { display: block; }
 </style>
 </head>
 <body>
@@ -2439,7 +2443,7 @@ button.pchip { cursor: pointer; font: inherit; }
 <div id="fx" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.TP_VERSION = '3.37.0';</script>
+<script>window.TP_VERSION = '3.37.1';</script>
 <script>
 /* Thirty Plants: ingredient, plant and recipe data.
    Nutrition is per 100g (dry weight for pasta, rice and grains; drained weight for tinned pulses).
@@ -9072,6 +9076,7 @@ const X_BLANK = () => ({ n: '', k: '', p: '', g: '', its: null, pl: [], pg: null
 function shAdd() {
   const ed = SH.ei !== undefined, dk = SH.dk || UI.day; if (!SH.xk0) { SH.xk0 = 1; XK0 = +SH.k || null; }
   SH.title = ed ? 'Edit' : 'Log something else'; SH.pl = SH.pl || [];
+  if (!ed && SH.pc && !SH.pc.items.length) return `<div class="sheethead"><div><span class="eyebrow">${fmtDay(dk)}</span><h2>Log something else</h2></div>${closeBtn}</div>${pcBox()}<button class="btn primary" style="width:100%;margin-top:16px" data-a="pcsave">Add to ${fmtDay(dk)}'s night</button>`;
   return `<div class="sheethead"><div><span class="eyebrow">${fmtDay(dk)}</span><h2>${ed ? 'Edit what you logged' : 'Log something else'}</h2></div>${closeBtn}</div>
     ${ed ? (SH.lk ? `<div id="lk-box">${lkBox()}</div>` : '') : `${SH.dup ? dupBox() : pcBox()}${SH.pc || SH.dup ? '' : foodBox(false)}<section class="lookup" ${SH.pc || SH.dup ? 'hidden' : ''}><div class="field" style="margin:${Object.keys(S.foods || {}).length ? '14px' : '0'} 0 0"><label for="lq">Look it up</label><div class="lqrow"><input id="lq" type="search" placeholder="e.g. Fage 0%, oat milk, banana" value="${esc(SH.lq || '')}" autocomplete="off"><button class="btn sm" data-a="scanstart" aria-label="Scan a barcode">${ic('scan')}Scan</button></div></div>
       ${SH.noscan ? `<div class="fieldrow"><div class="field"><label for="lq-code">This phone can't scan here; type the barcode</label><input id="lq-code" inputmode="numeric" placeholder="e.g. 5201054017364"></div><div class="field"><label>&nbsp;</label><button class="btn sm" data-a="offcode">Look up</button></div></div>` : ''}
@@ -12692,18 +12697,52 @@ function pcDecode(txt) {
     else if (/^\s*\{/.test(t)) o = JSON.parse(t);
   } catch (e) { return { err: "That code didn't read properly. Copy it again with the copy button and paste the whole thing." }; }
   if (!m && !o) return null;
-  if (!isObj(o) || !Array.isArray(o.items) || !o.items.length) return { err: "That code didn't have any food in it." };
+  const hasDr = isObj(o) && Array.isArray(o.dr) && o.dr.length;
+  if (!isObj(o) || ((!Array.isArray(o.items) || !o.items.length) && !hasDr)) return { err: "That code didn't have any food or drinks in it." };
   const num = (v, max) => { const x = +v; return Number.isFinite(x) && x >= 0 && x <= max ? x : undefined; }, miss = [], items = [];
-  o.items.slice(0, 12).forEach(it => {
+  (Array.isArray(o.items) ? o.items : []).slice(0, 12).forEach(it => {
     if (!isObj(it)) return;
     const pl = []; (Array.isArray(it.pl) ? it.pl : []).forEach(x => { const id = pcPlant(x); if (id) { if (!pl.includes(id)) pl.push(id); } else miss.push(String(x)); });
     const sh = pcSh(it.sh, num), pg = {};
     if (isObj(it.pg)) Object.keys(it.pg).forEach(x => { const id = pcPlant(x), g = num(it.pg[x], 2000); if (!id) { miss.push(String(x)); return; } if (g) pg[id] = Math.round(((pg[id] || 0) + g) * 10) / 10; });
     items.push({ ...(sh ? { sh } : {}), ...(Object.keys(pg).length ? { pg } : {}), n: String(it.n || 'Something').slice(0, 80), k: num(it.k, 5000) || 0, p: num(it.p, 400) || 0, f: num(it.f, 150), sa: num(it.sa, 40), fs: num(it.fs, 300), sf: num(it.sf, 200), g: num(it.g, 5000) || undefined, pl, fe: !!it.fe, rm: !!it.rm, oi: !!it.oi, ...(it.dy !== undefined ? { dy: !!it.dy } : {}) });
   });
-  if (!items.length) return { err: "That code didn't have any food in it." };
+  // 3.37.1: drinks, each as a drink of your own (name, type, size, strength, calories) and how many
+  const dr = [];
+  (hasDr ? o.dr : []).slice(0, 12).forEach(x => {
+    if (!isObj(x)) return;
+    const ml = num(x.ml, 3000), abv = num(x.abv, 80), c = num(x.c === undefined ? 1 : x.c, 30), k = num(x.k, 3000);
+    if (!(ml >= 1) || abv === undefined || !(c > 0)) return;
+    dr.push({ n: String(x.n || '').trim().slice(0, 60), t: MD_TYPES[x.t] ? x.t : 'other', ml: Math.round(ml), abv: Math.round(abv * 10) / 10, ...(k !== undefined ? { k: Math.round(k) } : {}), c: Math.max(0.5, Math.round(c * 2) / 2) });
+  });
+  if (!items.length && !dr.length) return { err: "That code didn't have any food or drinks in it." };
   const d = DAY_KEY.test(o.d || '') && o.d <= todayKey() ? o.d : null, s = SLOTS.includes(o.s) ? o.s : null;
-  return { d, s, n: typeof o.n === 'string' && o.n.trim() ? o.n.trim().slice(0, 80) : null, items, miss: [...new Set(miss)].slice(0, 8) };
+  return { d, s, n: typeof o.n === 'string' && o.n.trim() ? o.n.trim().slice(0, 80) : null, items, dr, miss: [...new Set(miss)].slice(0, 8) };
+}
+/* 3.37.1: drinks from a code go into that day's night out. Each matches a drink of your own with the same name, size
+   and strength, or becomes a new one. A night that was only planned takes these instead of the planned drinks; a
+   night already logged adds them. Units come from size and strength, so the alcohol log follows as it does for any night */
+function pcDrinksSave(drs, dk) {
+  if (!drs || !drs.length) return '';
+  if (!Array.isArray(S.myDrinks)) S.myDrinks = [];
+  const add = {}, same = (y, x) => (y.n || '').toLowerCase() === (x.n || '').toLowerCase() && +y.ml === x.ml && +y.abv === x.abv;
+  drs.forEach(x => {
+    let m = S.myDrinks.find(y => !y.hide && same(y, x)) || S.myDrinks.find(y => same(y, x));
+    if (m) { delete m.hide; if (m.k === undefined && x.k !== undefined && !mdUsed(m.id)) m.k = x.k; }
+    else { let id, i = 0; do { id = 'md' + (Date.now() + i++).toString(36); } while (S.myDrinks.some(y => y.id === id)); m = { id, t: x.t, ml: x.ml, abv: x.abv, n: x.n }; if (x.k !== undefined) m.k = x.k; S.myDrinks.push(m); }
+    add[m.id] = (add[m.id] || 0) + x.c;
+  });
+  drMine();
+  const day = D(dk), was = outOf(day), tk = todayKey(); holdPast(dk);
+  if (was && was.done) { was.drinks = was.drinks || {}; Object.keys(add).forEach(id => { was.drinks[id] = Math.min(30, (was.drinks[id] || 0) + add[id]); }); delete was.units; delete was.unitsFrom; delete was.logged; }
+  else {
+    const late = was && was.drinks && was.drinks.latefood ? { latefood: was.drinks.latefood } : {};
+    day.out = Object.assign({ dinner: 'home', dinnerK: S.set.dinnerOutK, skipPud: false, note: '', from: tk }, was || {}, { on: true, drinks: Object.assign(late, add), done: dk <= tk });
+    delete day.out.units; delete day.out.unitsFrom; delete day.out.logged;
+  }
+  alcSync(dk); applyOut(dk); planWeek(startOf(dk), false); save();
+  const n = drs.reduce((a, x) => a + x.c, 0);
+  return `Night on ${DOW[dayIndex(dk)]}: ${fmtU(n)} drink${n === 1 ? '' : 's'} added, ${fmtU(drinkU(outOf(day)))} units in all`;
 }
 // several items as one entry: figures summed, plants pooled, fermented, red meat or oily fish if any part is
 function pcOne(pc) {
@@ -12716,13 +12755,26 @@ function pcSlots(dk) {
   SLOTS.forEach(s => { const o = c.slots[s]; if ((o.kind === 'recipe' || o.kind === 'custom') && !o.done) out.push({ s, n: o.kind === 'recipe' ? o.r.n : o.c.n }); });
   return out;
 }
+/* 3.37.1: drinks in a code, before they're added: what each comes to, and what happens to the night */
+const pcDrName = x => x.n || mdAutoName(x.t, x.ml, x.abv);
+const pcDrK = x => (x.k !== undefined ? x.k : mdEst(x.t, x.ml, x.abv));
+function pcDrinkBox(pc, dk) {
+  if (!pc.dr || !pc.dr.length) return '';
+  const u = pc.dr.reduce((a, x) => a + mdUnits(x.ml, x.abv) * x.c, 0), k = pc.dr.reduce((a, x) => a + pcDrK(x) * x.c, 0), o = outOf(S.days[dk]);
+  const how = !o ? `Turns on a night out for ${fmtDay(dk)} with these.` : o.done ? `Added to what's already logged for ${fmtDay(dk)}'s night.` : `Replaces the drinks planned for ${fmtDay(dk)}'s night.`;
+  return `<div class="pcdr"><b>Drinks · ${fmtU(u)} units · ${fmtN(k)} kcal</b>
+    <ul class="pclist">${pc.dr.map(x => `<li><span>${x.c === 1 ? '' : `${fmtU(x.c)} × `}${esc(pcDrName(x))} <small class="muted">${fmtN(x.ml)}ml, ${+x.abv}%</small></span><span>${fmtU(mdUnits(x.ml, x.abv) * x.c)} u · ${fmtN(pcDrK(x) * x.c)} kcal</span></li>`).join('')}</ul>
+    <p class="small muted" style="margin:4px 0 0">${how} New ones join your drinks list, so next time they're there to tap.</p></div>`;
+}
 function pcBox() {
   const pc = SH.pc;
   const head = `<section class="pcbox"><div class="field" style="margin:0"><label for="pc-in">Paste from Claude</label><input id="pc-in" placeholder="The code from a photo in a chat, starting TP1:" autocomplete="off" value=""></div>`;
   if (!pc) return `${head}${SH.pcErr ? `<p class="small" style="margin:6px 0 0;color:var(--warn)">${esc(SH.pcErr)}</p>` : ''}</section>`;
   const dk = SH.dk || UI.day, one = pcOne(pc);
+  if (!pc.items.length) return `${head}<div class="pcread">${pcDrinkBox(pc, dk)}</div></section>`;
   return `${head}<div class="pcread"><b>${esc(one.n)}</b><small>${pc.items.length > 1 ? `${pc.items.length} items · ` : ''}${fmtN(one.k)} kcal · ${fmtN(one.p)}g protein${one.pl.length ? ` · ${one.pl.length} plant${one.pl.length === 1 ? '' : 's'}` : ''}${one.fe ? ' · fermented' : ''}${mfTags(one)} · for ${fmtDay(dk)}</small>
     ${pc.items.length > 1 ? `<ul class="pclist">${pc.items.map(x => `<li><span>${esc(x.n)}</span><span>${fmtN(x.k)} kcal · ${fmtN(x.p)}g</span></li>`).join('')}</ul>` : ''}
+    ${pcDrinkBox(pc, dk)}
     ${pc.miss.length ? `<p class="small muted" style="margin:4px 0 0">Not matched to a plant in the app: ${esc(pc.miss.join(', '))}. Add them below if they count.</p>` : ''}
     <p class="small muted" style="margin:4px 0 0">Filled in below: check the figures, scale them if the portion was different, then say where it goes.</p>${pcShopBox(pc)}</div></section>`;
 }
@@ -12741,7 +12793,9 @@ function pcApply(raw) {
   const one = pcOne(r);
   SH.pc = r; SH.pcErr = null; SH.pcWhere = null; SH.pcShop = {}; if (r.d) SH.dk = r.d;
   Object.assign(SH, { n: one.n, k: one.k, p: one.p, sa: one.sa, fs: one.fs, sf: one.sf, f: one.f, g: one.g || '', its: itsCopy(one.its), pl: one.pl.slice(), pg: one.pg ? Object.assign({}, one.pg) : null, fe: one.fe, rm: one.rm, oi: one.oi, lk: null, lq: '', off: null, xk0: 0 });
-  renderSheet(); XK0 = one.k || null; toast(r.items.length > 1 ? `Read ${r.items.length} items from the code` : 'Read the code');
+  renderSheet(); XK0 = one.k || null;
+  const nd = r.dr.length, ni = r.items.length;
+  toast(nd ? `Read ${ni ? `${nWord(ni, 'food')} and ` : ''}${nWord(nd, 'drink')} from the code` : ni > 1 ? `Read ${ni} items from the code` : 'Read the code');
   return true;
 }
 Object.assign(ACT, {
@@ -12754,18 +12808,24 @@ Object.assign(ACT, {
     toast(`Removed ${e.n}`);
   },
   pcsave() {
+    if (SH.pc && !SH.pc.items.length) { const m = pcDrinksSave(SH.pc.dr, SH.dk || UI.day); closeSheet(); render(); toast(m, 3200); return; } // drinks only: no food form to read
     keepAddFields(); if (!SH.pc) return ACT.xsave();
-    const dk = SH.dk || UI.day, sl = pcSlots(dk);
+    const dk = SH.dk || UI.day, drs = SH.pc.dr || [];
+    const sl = pcSlots(dk);
     if (sl.length && !SH.pcWhere) { toast('Say where it goes first'); const el = document.querySelector('.pcwhere'); if (el) el.scrollIntoView({ block: 'center' }); return; }
     const shopMsg = pcShopSave();
-    if (!SH.pcWhere || SH.pcWhere === 'x') { ACT.xsave(); if (shopMsg) toast(shopMsg, 3200); return; }
+    if (!SH.pcWhere || SH.pcWhere === 'x') {
+      ACT.xsave(); if (SH && SH.type === 'xadd') return; // not saved: something to fix first
+      const dm = pcDrinksSave(drs, dk); if (dm) render();
+      if (shopMsg || dm) toast([dm, shopMsg].filter(Boolean).join(' · '), 3200); return;
+    }
     const s = SH.pcWhere, day = D(dk), was = R[day.sl[s]] ? R[day.sl[s]].n : day.cu[s] ? day.cu[s].n : '';
     const e = Object.assign({ n: SH.n || 'Something else', k: +SH.k || 0, p: +SH.p || 0, at: todayKey() }, labelOut(SH));
     if (SH.pl.length) e.pl = SH.pl.slice(); { const pgc = pgClean(SH.pg); if (pgc) e.pg = pgc; } if (SH.fe) e.fe = true; Object.assign(e, mfOut(SH)); if (+SH.g > 0 && +SH.g < 10000) e.g = Math.round(+SH.g * 10) / 10;
     if (SH.its && SH.its.length > 1) { e.its = itsClean(SH.its); const tg = itsTot(e.its).g; if (tg > 0) e.g = tg; else delete e.g; }
     setSlot(dk, s, '@c'); day.cu[s] = e; day.done[s] = { c: 1 };
-    foodPut(S, e, dk); save(); closeSheet(); render();
-    toast(`${SLOTNAME[s]} on ${DOW[dayIndex(dk)]}: ${e.n}${was ? `, instead of ${was}` : ''}${shopMsg ? ` · ${shopMsg}` : ''}`, shopMsg ? 3200 : undefined);
+    foodPut(S, e, dk); const dm = pcDrinksSave(drs, dk); save(); closeSheet(); render();
+    toast(`${SLOTNAME[s]} on ${DOW[dayIndex(dk)]}: ${e.n}${was ? `, instead of ${was}` : ''}${dm ? ` · ${dm}` : ''}${shopMsg ? ` · ${shopMsg}` : ''}`, shopMsg || dm ? 3200 : undefined);
   }
 });
 // 3.32: an item's grams changed in the log sheet
