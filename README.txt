@@ -1,4 +1,4 @@
-THIRTY PLANTS 3.37.1: putting it on your Android phone
+THIRTY PLANTS 3.38.0: putting it on your Android phone
 
 The app has to be opened from a web address (not as a file) for Chrome to install it.
 Free route with GitHub Pages:
@@ -117,3 +117,12 @@ filter is due every 2 weeks from the day this version goes on, with Done and Tom
 Drinks in codes (3.37.1): a code from Claude can now carry drinks as well as food. Paste it as usual: the drinks go
 into that day's night out (a planned night takes them instead of its planned drinks; a logged night adds them), and
 any drink you haven't had before joins your drinks list. Units come from size and strength.
+
+The coach (3.38): Thirty Plants Coach is a separate app that lives next to this one. Put its folder in a second
+repository on the same GitHub account, e.g. "thirty-plants-coach", so it's at https://YOUR-USERNAME.github.io/thirty-plants-coach/.
+Both apps then share your phone's storage. This app writes what the coach needs (eaten, drinks, weight, waist,
+sleep, sessions, runs) after each save, and takes each week's calories, protein and lifting days from the coach's
+plan. A week's calories and protein are fixed once it starts, so prepped meals never change mid-week; changes from
+the coach's reviews start the next Monday. Lifting days you pick yourself in Train always win. Today shows a coach
+card (today's target, sessions, runs, prehab, units so far). The backup file includes the coach, and restoring it
+brings the coach back.

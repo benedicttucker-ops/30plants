@@ -2287,6 +2287,16 @@ body.wmode .toast, .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)
 .hbtn.hlog svg { stroke-width: 2.6; }
 /* Today: section title, check-in, training and tonight */
 .secttl { margin: 22px 2px 8px; font-family: var(--f-display); font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: .03em; }
+.czc { background: #5E1A37; color: #FBF6EA; border-radius: 16px; padding: 14px; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.czh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.czl { font-family: var(--f-label); color: #EFE0A2; font-size: 15px; }
+.czh small { color: #F3E1E8; font-size: 12px; }
+.czt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.czt div { background: #7A2A4C; border-radius: 10px; padding: 8px; }
+.czt small { display: block; font-size: 11px; color: #F3E1E8; }
+.czt b { font-family: var(--f-display); font-size: 22px; font-weight: 800; }
+.czb { margin: 0; padding-left: 18px; font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
+.czc .btn.ghost { align-self: flex-start; color: #EFE0A2; border-color: rgba(239,224,162,.5); background: transparent; text-decoration: none; }
 .ckbox { background: var(--accent-soft); border: 2px solid var(--accent); border-radius: 16px; padding: 14px; margin: 10px 0 0; }
 .ckbh { display: flex; gap: 10px; align-items: center; }
 .ckbi { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
@@ -2443,7 +2453,7 @@ button.pchip { cursor: pointer; font: inherit; }
 <div id="fx" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script>window.TP_VERSION = '3.37.1';</script>
+<script>window.TP_VERSION = '3.38.0';</script>
 <script>
 /* Thirty Plants: ingredient, plant and recipe data.
    Nutrition is per 100g (dry weight for pasta, rice and grains; drained weight for tinned pulses).
@@ -4575,7 +4585,11 @@ function setAt(k) {
   const p = S.setPast && S.setPast.length ? S.setPast.find(x => x.until > k) : null;
   const s = !p ? S.set : SETC[p.until] || (SETC[p.until] = Object.assign({}, S.set, p.v, { bud: Object.assign({}, S.set.bud, p.v.bud || {}) }));
   s.sfLim = sfL(s);
-  return s;
+  // the coach (3.38) sets each week's calories and protein while its plan runs
+  const cw = typeof czW === 'function' ? czW(startOf(k)) : null;
+  if (!cw || !(cw.kcal > 0)) return s;
+  const ck = `cz|${p ? p.until : ''}|${startOf(k)}|${cw.kcal}|${cw.prot}`;
+  return SETC[ck] || (SETC[ck] = Object.assign({}, s, { target: cw.kcal, protGoal: cw.prot || s.protGoal }));
 }
 const datedOf = st => DATED.reduce((o, f) => { o[f] = f === 'bud' ? Object.assign({}, st.bud) : st[f]; return o; }, {});
 const sameVal = (a, b, f) => (f === 'bud' ? SLOTS.every(s => a.bud[s] === b.bud[s]) : a[f] === b[f]);
@@ -4805,6 +4819,8 @@ function regShopx(m) {
 const uxLive = r => !r.ux || !!(S.shopx && S.shopx[r.ux] && !S.shopx[r.ux].off);
 function normalise(s) {
   if (!isObj(s) || s.v !== 1) s = { v: 1, set: {}, days: {}, weeks: {}, favs: {} };
+  if (s.coach !== undefined && !(isObj(s.coach) && s.coach.v === 1)) delete s.coach;
+  s.czLock = isObj(s.czLock) ? s.czLock : {};
   s.myr = cleanMyr(s.myr); regMine(s.myr);
   s.shopx = cleanShopx(s.shopx); regShopx(s.shopx);
   s.ramt = isObj(s.ramt) ? s.ramt : {}; // how much of an ingredient, every time you have a recipe: { rid: { ing: { f, from } } }
@@ -4952,7 +4968,7 @@ function normalise(s) {
 let NSC = {}; // drinks: night shares and the nights near each week, cleared on every save and render
 function load() { let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; } return normalise(s); }
 let SAVEN = 0; // bumped on every save, so caches built from the data know to rebuild
-function save() { SAVEN++; SETC = {}; CARRYC = {}; LOC = {}; FOODC = {}; HAVEC = {}; NSC = {}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
+function save() { SAVEN++; SETC = {}; CARRYC = {}; LOC = {}; FOODC = {}; HAVEC = {}; NSC = {}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } if (typeof czFeedSoon === 'function') czFeedSoon(); }
 let S = load();
 // the stock you buy changes the sodium in every recipe that uses it
 const STOCKS = { reg: ['Stock (from cube or pot)', 0.8, 'Regular'], red: ['Reduced-salt stock (cube or pot)', 0.45, 'Reduced salt'], low: ['Very low salt stock cubes', 0.1, 'Very low salt'] };
@@ -6010,7 +6026,7 @@ function vToday() {
   const tiles = `<div class="tiles"><button class="tile ${wc.ptsEat >= g ? 'good' : ''}" data-a="tab" data-v="week"><span class="v">${fmtPts(wc.ptsEat)}<small>/${g}</small></span><span class="l">Plants eaten</span></button>
     <button class="tile ${wc.oilyE >= set.oilyGoal ? 'good' : ''}" data-a="tab" data-v="week"><span class="v">${wc.oilyE}<small>/${set.oilyGoal}</small></span><span class="l">Oily fish</span></button>
     <button class="tile ${wc.fermEatDays >= 6 ? 'good' : wc.fermEatDays >= 4 ? 'mid' : ''}" data-a="tab" data-v="week"><span class="v">${wc.fermEatDays}<small>/7</small></span><span class="l">Fermented days</span></button></div>`;
-  return `${weekNav(st)}<div class="strip">${strip}</div>${k === tk ? ckToday(tk) + filtCard(tk) + mrCard() + todayPrompts() : ''}<div class="meals">${rows.join('')}</div>${fitBar(k, c)}${mkupBar(k, c)}<div class="extras">${extras}<button class="btn link" data-a="xadd">${ic('plus')}Log something else</button></div>
+  return `${weekNav(st)}<div class="strip">${strip}</div>${k === tk ? czCard(tk) + ckToday(tk) + filtCard(tk) + mrCard() + todayPrompts() : ''}<div class="meals">${rows.join('')}</div>${fitBar(k, c)}${mkupBar(k, c)}<div class="extras">${extras}<button class="btn link" data-a="xadd">${ic('plus')}Log something else</button></div>
     <h2 class="secttl">${k === tk ? 'Today so far' : `${DOWL[dayIndex(k)]} so far`}</h2>${hero}${gmStrip(k)}${todayRows(k, c)}${fxCard(k)}${spareCard(k)}${tiles}${gmDoneCard(k)}${wrap}`;
 }
 /* 3.37: the air purifier's filter, every two weeks */
@@ -7952,7 +7968,8 @@ function renderDock() {
   document.body.classList.add('has-dock');
   root.innerHTML = `<div class="tdock">${TM.map(t => `<button class="tpill ${t.rang ? 'ring' : t.end ? '' : 'paused'}" data-a="tmrpill" data-id="${t.id}" aria-label="${t.rang ? 'Stop timer' : 'Open timer step'}">${ic('clock')}<b data-tl="${t.id}">${t.rang ? 'Done' : mmss(tLeft(t))}</b><span>${esc(t.lbl)}${TM.length > 1 ? '' : ` · ${esc(t.rn)}`}</span></button>`).join('')}</div>`;
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tTick(); wake(); dayRollover(); wxFetch(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tTick(); wake(); dayRollover(); wxFetch(); if (czSync()) render(); czFeed(true); } });
+window.addEventListener('storage', e => { if (e.key === CZ_KEY && czSync()) render(); });
 window.addEventListener('online', () => wxFetch());
 // a reloaded page has no sound until the first tap, so wake the audio then if timers are running
 document.addEventListener('pointerdown', () => { if (TM.length && !AC) audio(); }, { passive: true });
@@ -10183,7 +10200,7 @@ const ACT = {
   },
   bkimport() {
     const f = $('bk-file').files && $('bk-file').files[0];
-    const finish = txt => { let s; try { s = JSON.parse(txt); } catch (e) { toast("That isn't a valid backup"); return; } if (!s || s.v !== 1 || !s.days) { toast("That isn't a Thirty Plants backup"); return; } S = normalise(s); applyStock(); UI.week = startOf(UI.day); save(); closeSheet(); toast('Backup restored'); render(); };
+    const finish = txt => { let s; try { s = JSON.parse(txt); } catch (e) { toast("That isn't a valid backup"); return; } if (!s || s.v !== 1 || !s.days) { toast("That isn't a Thirty Plants backup"); return; } S = normalise(s); applyStock(); czRestore(); UI.week = startOf(UI.day); save(); closeSheet(); toast('Backup restored'); render(); };
     if (f) { const rd = new FileReader(); rd.onload = () => finish(rd.result); rd.readAsText(f); } else finish($('bk').value);
   },
   resetall() { ask('Clear all data?', 'Plans, ticks, favourites and settings on this device will be deleted. Export a backup first if you might want them.', 'Clear everything', () => { S = normalise(null); applyStock(); save(); UI.day = todayKey(); UI.week = startOf(UI.day); planWeek(UI.week, false); toast('Started fresh'); }, true); },
@@ -15389,12 +15406,114 @@ function repairDrinks() {
   const lastBack = back[back.length - 1];
   return `${DOWL[dayIndex(nk)]}'s drinks put back: ${DOW[dayIndex(back[0])]}–${DOW[dayIndex(lastBack)]} at 2 pints spread over the week (${fmtN(per)} kcal a day), the extra 1½ from ${DOWL[dayIndex(o.from)]}.${fixed ? ` ${fixed} meal${fixed === 1 ? '' : 's'} ticked since went back to ${fixed === 1 ? 'its' : 'their'} earlier size.` : ''}`;
 }
+
+/* ── Coach (3.38): a separate app on the same web address (…/thirty-plants-coach/) ──
+   It reads 'thirtyplants.feed', written here after each save, and writes its plan to 'tpcoach.v1'.
+   Thirty Plants takes each week's calories, protein and training days from that plan; a copy rides in the backup. */
+const CZ_KEY = 'tpcoach.v1', FEED_KEY = 'thirtyplants.feed', CZ_URL = '../thirty-plants-coach/';
+var CZ = null, FEEDQ = null, FEEDO = null;
+function czRead() {
+  try { const c = JSON.parse(localStorage.getItem(CZ_KEY) || 'null'); CZ = c && c.v === 1 && isObj(c.out) && isObj(c.out.weeks) ? c : null; } catch (e) { CZ = null; }
+  return CZ;
+}
+// a week's targets: from the coach's plan, with the calories and protein it had when the week began
+function czW(st) {
+  if (!CZ) return null;
+  const w = CZ.out.weeks[st]; if (!w) return null;
+  const L = S.czLock && S.czLock[st];
+  return L ? Object.assign({}, w, L) : w;
+}
+function czSync() {
+  czRead();
+  let ch = false;
+  if (CZ && (!isObj(S.coach) || (CZ.saved || 0) !== (S.coach.saved || 0))) { S.coach = CZ; ch = true; }
+  if (CZ) {
+    const tk = todayKey(), cur = startOf(tk);
+    S.czLock = isObj(S.czLock) ? S.czLock : {};
+    const w0 = CZ.out.weeks[cur];
+    if (w0 && !S.czLock[cur]) { S.czLock[cur] = { kcal: w0.kcal, prot: w0.prot }; ch = true; }
+    // training days and dose for this week and next, unless you've picked your own
+    [cur, addDays(cur, 7)].forEach(st => {
+      const w = CZ.out.weeks[st]; if (!w || !w.lift) return;
+      const t = S.tr.weeks[st] || {};
+      if (t.re) return;
+      const days = (w.lift.days || []).slice().sort(), ds = JSON.stringify(days);
+      if (Array.isArray(t.days) && JSON.stringify(t.days) !== (t.cz || '')) return;
+      if (st === cur && trLogsIn(st).length && Array.isArray(t.days)) return;
+      const nt = Object.assign({}, t, { days, cz: ds });
+      if (w.lift.dose && (!t.dose || t.dose === t.czd)) { nt.dose = w.lift.dose; nt.czd = w.lift.dose; }
+      if (w.lift.kit) { nt.kit = w.lift.kit; nt.czk = 1; } else if (t.czk) { delete nt.kit; delete nt.czk; }
+      if (JSON.stringify(nt) !== JSON.stringify(t)) { S.tr.weeks[st] = nt; ch = true; }
+    });
+  }
+  if (ch) { TRW = null; save(); }
+  SETC = {};
+  return ch;
+}
+function czRestore() {
+  if (!isObj(S.coach)) return;
+  let cur = null; try { cur = JSON.parse(localStorage.getItem(CZ_KEY) || 'null'); } catch (e) { cur = null; }
+  if (!cur || (cur.saved || 0) < (S.coach.saved || 0)) { try { localStorage.setItem(CZ_KEY, JSON.stringify(S.coach)); } catch (e) { /* storage unavailable */ } }
+  czRead();
+}
+// what the coach needs from here: eaten, drinks, weight, waist, sleep, sessions and runs, day by day
+function czFeedDay(k, LD, tk) {
+  const o = {}, d = S.days[k];
+  if (d && k <= tk) {
+    const c = dcc(k);
+    if (c) {
+      o.k = Math.round(c.eatK); o.p = Math.round(c.eatP); o.T = Math.round(c.T);
+      if (c.dK) o.dk = Math.round(c.dK);
+      if (SLOTS.some(s => d.done && d.done[s]) || (d.done && d.done.latte)) o.lg = 1;
+      if (c.night) o.nu = Math.round(drinkPlanU(c.night) * 10) / 10;
+    }
+  } else if (d && outOf(d)) { o.nu = Math.round(drinkPlanU(outOf(d)) * 10) / 10; o.plan = 1; }
+  if (k in S.alc) o.alc = +S.alc[k];
+  if (S.wt.log[k]) o.wt = S.wt.log[k];
+  if (S.ck[k] && S.ck[k].sl) o.sl = S.ck[k].sl;
+  if (LD[k]) o.lift = Math.round(LD[k] * 100) / 100;
+  if (S.run[k] === 1) o.run = 1;
+  return Object.keys(o).length ? o : null;
+}
+function czFeed(full) {
+  try {
+    const tk = todayKey(), LD = liftDays().m;
+    if (full || !FEEDO) FEEDO = {};
+    const from = full || !Object.keys(FEEDO).length ? addDays(tk, -200) : addDays(tk, -14);
+    for (let k = from; k <= addDays(tk, 21); k = addDays(k, 1)) { const o = czFeedDay(k, LD, tk); if (o) FEEDO[k] = o; else delete FEEDO[k]; }
+    const feed = { v: 1, at: Date.now(), app: window.TP_VERSION, unit: S.wt.unit === 'kg' ? 'kg' : 'lb', waist: S.wt.waist || {}, days: FEEDO, lock: S.czLock || {} };
+    localStorage.setItem(FEED_KEY, JSON.stringify(feed));
+  } catch (e) { /* the feed is best effort */ }
+}
+function czFeedSoon() { clearTimeout(FEEDQ); FEEDQ = setTimeout(() => czFeed(false), 1500); }
+const CZ_RUN = { easy: 'Easy run', long: 'Longer run', fast: 'Run with faster bits' };
+const CZ_PRE = { up: 'Upper warm-up', low: 'Lower warm-up', full: 'Full-body warm-up', run: 'After-run calves and hips', weekly: 'Weekly prehab session' };
+function czCard(tk) {
+  if (!CZ) return '';
+  const st = startOf(tk), w = czW(st), o = CZ.out;
+  const link = `<a class="btn ghost sm" href="${CZ_URL}">Open the coach</a>`;
+  if (!w) return o.start && tk < o.start ? `<section class="czc"><div class="czh"><span class="czl">Coach</span><small>Your plan starts ${esc(fmtDay(o.start))}</small></div>${link}</section>` : '';
+  const bits = [];
+  if ((w.lift && w.lift.days || []).includes(tk)) { const pl = trPlan(st), r = pl.rows.find(x => x.k === tk && (x.sess || x.log)); bits.push(r && r.sess && SESS[r.sess] ? `${SESS[r.sess].n} session` : 'Lifting session'); }
+  (w.runs || []).filter(r => r.k === tk).forEach(r => bits.push(`${CZ_RUN[r.kind] || 'Run'} · ${r.min} min${r.opt ? ' (optional)' : ''}`));
+  (w.pre || []).filter(r => r.k === tk).forEach(r => bits.push(`${CZ_PRE[r.kind] || 'Prehab'} · ${r.min} min`));
+  const d = S.days[tk], n = d && outOf(d);
+  if (n) bits.push(`Night out: ${oneDp(drinkPlanU(n)).replace(/\.0$/, '')} units planned. Decide the number now, soft drink every other round.`);
+  const y = S.days[addDays(tk, -1)], yn = y && outOf(y);
+  if (yn && !n) bits.push('Day after: protein breakfast first, snacks you picked yesterday.');
+  const u = weekDays(st).reduce((a, k) => a + (+S.alc[k] || 0), 0);
+  return `<section class="czc"><div class="czh"><span class="czl">From your coach</span><small>${esc(w.lbl || '')}</small></div>
+    <div class="czt"><div><small>Today</small><b>${fmtN(w.kcal)}</b></div><div><small>Protein</small><b>${w.prot} g</b></div><div><small>Units</small><b>${oneDp(u).replace(/\.0$/, '')}/${w.units}</b></div></div>
+    ${bits.length ? `<ul class="czb">${bits.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : '<div class="czb">Rest day.</div>'}${link}</section>`;
+}
 (function init() {
   const st = startOf(todayKey());
   const fixMsg = repairDrinks(), noseMsg = noseImport(); alcRepair(); noseSudFix(); const mfMsg = mfFix();
   if (!weekDays(st).some(k => S.days[k] && Object.keys(S.days[k].sl || {}).length)) planWeek(st, false);
   nudgeWeek(UI.tab);
+  czSync();
   render();
+  setTimeout(() => czFeed(true), 900);
   if (fixMsg) toast(fixMsg, 9000); else if (noseMsg) toast(noseMsg, 7000); else if (mfMsg) toast(mfMsg, 10000);
   // long-press shortcut on the app icon: ?nose=1 opens the nose logger straight away
   if (/[?&]nose=1\b/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname); } catch (e) { /* not allowed here */ } ACT.nlog(); }
